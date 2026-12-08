@@ -1,0 +1,11 @@
+# Design "software_check": the ORIGINAL 17-mouse assignment, re-run on the
+# current machine into its own folder. Comparing results_software_check/ with
+# results/ (October 2026: R 4.4.3, edgeR 4.4.2, Seurat 5.4.0, dbscan 1.2.2)
+# shows what changes because of the software alone.
+#   bash run_design.sh software_check 00 08 09 11 12
+description: >
+  Same FOV mapping files and the same 17 mice as the default design; only the
+  results folder differs.
+
+paths:
+  results_dir: "results_software_check"

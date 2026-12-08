@@ -1,0 +1,59 @@
+# Copy this file to config/paths.yml and edit it for your machine.
+# config/paths.yml is git-ignored: it is the ONLY place absolute paths appear.
+#
+# legacy_root: folder holding the frozen analysis objects and the AtoMx /
+#              FastReseg inputs (read-only; the pipeline never writes there).
+# results_dir: where the pipeline writes; relative paths are resolved
+#              against the pipeline root.
+
+# Optional: the Rscript that the run scripts should use on this machine. Without
+# it they search the usual places and take the first R that loads every
+# required package.
+# rscript: "/Library/Frameworks/R.framework/Resources/bin/Rscript"
+
+legacy_root: "/path/to/data_root"
+results_dir: "results"
+
+inputs:
+  fov_mapping:
+    KOKOM1: "Liver_KOKOM1/KOKOM1_fov_mapping.csv"
+    WTKOM1: "Liver_WTKOM1/WTKOM1_fov_mapping.csv"
+
+  # Analysis objects (the entry point of the pipeline; used as is, never rewritten)
+  analysis_object: "Integrated/06_rds_outputs/Full_dataset_for_figure_plotting.rds"
+  # Tumor-nodule object used by the R1 co-localization and niche analyses
+  tumor_object: "Integrated/06_rds_outputs/Tumor_integrated_filtered_09_16_25.rds"
+  myeloid_object: "Integrated/06_rds_outputs/Myeloid_cleaned.rds"
+  insitucor_result: "Integrated/06_rds_outputs/InSituCor_result.rds"
+  color_scheme: "Integrated/06_rds_outputs/spatial_data_color_scheme.Rdata"
+  # AtoMx exprMat flat files (original segmentation): stage 16 extract_atomx only
+  atomx_exprmat:
+    KOKOM1: "flatFiles/KOKOM1/KOKOM1_exprMat_file.csv.gz"
+    WTKOM1: "flatFiles/WTKOM1/WTKOM1_exprMat_file.csv.gz"
+
+# Objects whose checksums tie the analysis objects to the steps that built them
+# (tools/checksum_legacy.R -> docs/provenance.csv). Read-only.
+provenance:
+  - "Liver_KOKOM1/seuratObject_KOKOM1.RDS"
+  - "Liver_WTKOM1/seuratObject_WTKOM1.RDS"
+  - "Liver_KOKOM1/Seurat/06_rds_outputs/nano_obj_KOKOM1_harmony_integrated.Rds"
+  - "Liver_WTKOM1/Seurat/06_rds_outputs/nano_obj_WTKOM1_harmony_integrated.Rds"
+  - "Liver_KOKOM1/FastReseg/seuratObject_FastReseg.Rds"
+  - "Liver_WTKOM1/FastReseg/seuratObject_FastReseg.Rds"
+  - "Integrated/06_rds_outputs/post_fastreseg_integrated_final_revised.rds"
+  - "Integrated/06_rds_outputs/Integrated_colon_cancer_revised.Rds"
+  - "Integrated/06_rds_outputs/Integrated_normal_liver_revised.Rds"
+  - "Integrated/06_rds_outputs/Full_dataset_for_figure_plotting.rds"
+  - "Integrated/06_rds_outputs/Tumor_integrated_filtered_09_16_25.rds"
+  - "Integrated/06_rds_outputs/Myeloid_cleaned.rds"
+  - "Integrated/06_rds_outputs/InSituCor_result.rds"
+  - "Integrated/06_rds_outputs/spatial_data_color_scheme.Rdata"
+  - "Liver_KOKOM1/KOKOM1_fov_mapping.csv"
+  - "Liver_WTKOM1/WTKOM1_fov_mapping.csv"
+
+# Intact objects used by tools/verify_analysis_object.R to cross-check the
+# analysis object (docs/ANALYSIS_NOTES.md, note 4).
+integrity:
+  references:
+    upstream: "Integrated/06_rds_outputs/post_fastreseg_integrated_final_revised.rds"
+    tumor_object: "Integrated/06_rds_outputs/Tumor_integrated_filtered_09_16_25.rds"

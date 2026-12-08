@@ -1,0 +1,27 @@
+# Design "mapping_20261201": revised FOV -> mouse assignment (authors, 1 Dec 2026).
+#
+# The default design (config/fov_map.csv, 17 mice) is left as it is. With
+#   COSMX_DESIGN=mapping_20261201
+# every stage reads the revised mapping files below, uses
+# config/fov_map_mapping_20261201.csv / samples_mapping_20261201.csv and writes
+# to results_mapping_20261201/. Run with:  bash run_design.sh mapping_20261201
+description: >
+  WTKOM1: tissue 1 (FOV 1-7) merged with tissue 2; tissues renumbered
+  (WTt-WTm 1-3, WTt-KOm 4-8). KOKOM1: tissue 6 (FOV 152-155) merged into
+  tissue 5; tissues 7 and 8 renumbered 6 and 7 (KOt-KOm 5-7). 15 mice.
+
+paths:
+  results_dir: "results_mapping_20261201"
+  inputs:
+    fov_mapping:
+      KOKOM1: "Liver_KOKOM1/KOKOM1_fov_mapping_revised.csv"
+      WTKOM1: "Liver_WTKOM1/WTKOM1_fov_mapping_revised.csv"
+
+params:
+  study:
+    # Stage 00 stops if the mapping files give other numbers.
+    expected_mice_per_condition:
+      "WTt-WTm": 3
+      "WTt-KOm": 5
+      "KOt-WTm": 4
+      "KOt-KOm": 3

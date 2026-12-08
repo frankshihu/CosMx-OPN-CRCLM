@@ -1,0 +1,50 @@
+# To be checked by the authors before the repository is made public
+# (author list, journal details and DOI of the published article).
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "CosMx-OPN-CRCLM: analysis code for the CosMx spatial transcriptomics data of host and tumor OPN/SPP1 in colorectal cancer liver metastasis"
+type: software
+license: MIT
+authors:
+  - name: "The authors of Czabala, Zhao et al."
+preferred-citation:
+  type: article
+  title: "Distinct and cooperative roles of host and tumor OPN/SPP1 in colorectal cancer liver metastasis"
+  authors:
+    - family-names: "Czabala"
+      given-names: "Patrick"
+    - family-names: "Zhao"
+      given-names: "Yang"
+    - family-names: "Klement"
+      given-names: "John D."
+    - family-names: "Redd"
+      given-names: "Priscilla S."
+    - family-names: "Poschel"
+      given-names: "Dakota"
+    - family-names: "Carver"
+      given-names: "Kristen"
+    - family-names: "Fick"
+      given-names: "Kendra"
+    - family-names: "Tiamiyu"
+      given-names: "Zainab"
+    - family-names: "Yu"
+      given-names: "Feng"
+    - family-names: "Yang"
+      given-names: "Dafeng"
+    - family-names: "Zoccheddu"
+      given-names: "Martina"
+    - family-names: "Schoenlein"
+      given-names: "Patricia V."
+    - family-names: "Waller"
+      given-names: "Jennifer"
+    - family-names: "Singh"
+      given-names: "Nagendra"
+    - family-names: "Munn"
+      given-names: "David"
+    - family-names: "Shi"
+      given-names: "Huidong"
+    - family-names: "Liu"
+      given-names: "Kebin"
+  journal: "Nature Communications"
+  year: 2026
+  status: submitted

@@ -1,0 +1,27 @@
+panel,figure,sample,fov,niche,group_by,focus,molecules,width_mm,height_mm,fov_source
+Fig3F_T1,Fig3,WTt-WTm,61,T1,celltype.l2,,,45,45,one of the two fields with the largest share of the niche (the rule of the legacy script) and the field of this niche in the CellChat analysis; TO CONFIRM against the published panel
+Fig3F_T2,Fig3,WTt-KOm,314,T2,celltype.l2,,,45,45,one of the two fields with the largest share of the niche (the rule of the legacy script) and the field of this niche in the CellChat analysis; TO CONFIRM against the published panel
+Fig3F_T3,Fig3,WTt-WTm,36,T3,celltype.l2,,,45,45,one of the two fields with the largest share of the niche (the rule of the legacy script) and the field of this niche in the CellChat analysis; TO CONFIRM against the published panel
+Fig3F_T4,Fig3,KOt-WTm,17,T4,celltype.l2,,,45,45,one of the two fields with the largest share of the niche (the rule of the legacy script) and the field of this niche in the CellChat analysis; TO CONFIRM against the published panel
+Fig3F_T5,Fig3,KOt-KOm,183,T5,celltype.l2,,,45,45,one of the two fields with the largest share of the niche (the rule of the legacy script) and the field of this niche in the CellChat analysis; TO CONFIRM against the published panel
+Fig3F_T6,Fig3,WTt-KOm,299,T6,celltype.l2,,,45,45,one of the two fields with the largest share of the niche (the rule of the legacy script) and the field of this niche in the CellChat analysis; TO CONFIRM against the published panel
+Fig3F_T7,Fig3,KOt-WTm,97,T7,celltype.l2,,,45,45,one of the two fields with the largest share of the niche (the rule of the legacy script) and the field of this niche in the CellChat analysis; TO CONFIRM against the published panel
+Fig3F_T8,Fig3,WTt-KOm,198,T8,celltype.l2,,,45,45,one of the two fields with the largest share of the niche (the rule of the legacy script) and the field of this niche in the CellChat analysis; TO CONFIRM against the published panel
+Fig4G,Fig4,WTt-WTm,61,T1,NicheID,,,48,48,representative T1 field of the CellChat analysis (config/params.yml cellchat); TO CONFIRM against the published panel
+Fig4H,Fig4,WTt-WTm,61,T1,celltype.l2,High Cycling,Spp1;Cd44,48,48,same field as Fig4G; TO CONFIRM
+Fig4I,Fig4,KOt-KOm,183,T5,NicheID,,,48,48,representative T5 field of the CellChat analysis; TO CONFIRM
+Fig4J,Fig4,KOt-KOm,183,T5,celltype.l2,Low Cycling,Cd44,48,48,same field as Fig4I; TO CONFIRM
+Fig6C_T6,Fig6,WTt-KOm,300,T6,celltype.l2,Monocytes;Dendritic Cells;T Cells,,48,48,one of the T cell / dendritic cell example fields listed in the legacy script (T_DC_list); TO CONFIRM
+Fig6C_T7,Fig6,KOt-WTm,99,T7,celltype.l2,M1 like Macrophages;Dendritic Cells;T Cells,,48,48,one of the T cell / dendritic cell example fields listed in the legacy script (T_DC_list); TO CONFIRM
+Fig6M,Fig6,WTt-KOm,300,T6,celltype.l3,Colon Cancer Cells;T Cells,Gzmb;Tnf;Casp8;Casp3,60,60,the figure legend says this is the T6 field of panel C; that field is itself a candidate (see Fig6C_T6); TO CONFIRM (the published panel also has two enlarged insets drawn by hand)
+Fig7H,Fig7,WTt-KOm,299,T6,NicheID,,,60,60,representative T6 field of the CellChat analysis and one of the monocyte / IFN-response examples of the legacy script (Mono_IFNCC_list); TO CONFIRM
+Fig7I,Fig7,WTt-KOm,299,T6,celltype.l2,IFN response CC;Monocytes,Ccl2;Ccr2,60,60,same field as Fig7H; TO CONFIRM
+Fig7J,Fig7,WTt-KOm,299,T6,celltype.l2,Monocytes;Dendritic Cells;T Cells,,60,60,same field as Fig7H; TO CONFIRM
+FigS2C_T1,FigS2,WTt-WTm,61,T1,NicheID,,,40,40,same field as Fig3F_T1; TO CONFIRM against the published panel
+FigS2C_T2,FigS2,WTt-KOm,314,T2,NicheID,,,40,40,same field as Fig3F_T2; TO CONFIRM against the published panel
+FigS2C_T3,FigS2,WTt-WTm,36,T3,NicheID,,,40,40,same field as Fig3F_T3; TO CONFIRM against the published panel
+FigS2C_T4,FigS2,KOt-WTm,17,T4,NicheID,,,40,40,same field as Fig3F_T4; TO CONFIRM against the published panel
+FigS2C_T5,FigS2,KOt-KOm,183,T5,NicheID,,,40,40,same field as Fig3F_T5; TO CONFIRM against the published panel
+FigS2C_T6,FigS2,WTt-KOm,299,T6,NicheID,,,40,40,same field as Fig3F_T6; TO CONFIRM against the published panel
+FigS2C_T7,FigS2,KOt-WTm,97,T7,NicheID,,,40,40,same field as Fig3F_T7; TO CONFIRM against the published panel
+FigS2C_T8,FigS2,WTt-KOm,198,T8,NicheID,,,40,40,same field as Fig3F_T8; TO CONFIRM against the published panel

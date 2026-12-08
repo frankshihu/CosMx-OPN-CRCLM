@@ -1,0 +1,620 @@
+# Analysis parameters. Every stage reads its settings from here; nothing is
+# hard-coded in scripts. Values are filled in stage by stage as each module
+# is ported from the legacy/revision code.
+
+seed: 20260911
+
+study:
+  # Condition order used in every table and figure.
+  conditions: ["WTt-WTm", "WTt-KOm", "KOt-WTm", "KOt-KOm"]
+  # Physical slides and the conditions each one carries.
+  slides:
+    KOKOM1: ["KOt-WTm", "KOt-KOm"]
+    WTKOM1: ["WTt-WTm", "WTt-KOm"]
+  # Tissue pieces per condition (checked by stage 00). The mouse-level analyses take each piece
+  # as one animal; the manuscript does not (docs/ANALYSIS_NOTES.md, note 1).
+  expected_mice_per_condition:
+    "WTt-WTm": 4
+    "WTt-KOm": 5
+    "KOt-WTm": 4
+    "KOt-KOm": 4
+  expected_fovs_per_slide:
+    KOKOM1: 213
+    WTKOM1: 331
+
+# Stage 07: descriptive tables (composition, markers, Spp1 source).
+# Input: the analysis object (paths.yml inputs$analysis_object).
+descriptive:
+  input: "analysis_object"
+  columns:
+    sample: "SampleID"          # condition label, e.g. "WTt-WTm" (the legacy "Sample ID")
+    fov: "fov"
+    niche: "NicheID"
+    l1: "celltype.l1"
+    l2: "celltype.l2"
+    l3: "celltype.l3"
+    cluster: "ClusterID"
+    slide_numeric: "slide_ID_numeric"
+  slide_numeric: {KOKOM1: 1, WTKOM1: 2}
+  liver_niches: ["L1", "L2"]
+  levels:
+    niche: ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]
+  # "Tumor nodules only" tables (Fig. 2E, 3D-E, 4H, 6A, 7A).
+  # legacy: the submitted tables, reproduced exactly. The filter's "Kuffler Cells"
+  #   is a typo, so Kupffer cells stayed in the niche table; cell types
+  #   missing from the factor levels below were dropped from the cell-type
+  #   tables only, so the three tables used different cells.
+  # corrected (used by the figures): one cell set for all three tables = every
+  #   cell in niches T1-T8 except liver-resident cells (hepatocytes,
+  #   cholangiocytes, Kupffer cells) and erythrocytes (non-nucleated blood
+  #   cells). Plasma cells are tumor-infiltrating immune cells and are kept.
+  #   Every remaining cell must fall in the level lists (checked; nothing is
+  #   dropped silently).
+  tumor_nodules:
+    legacy:
+      exclude_celltype.l2: ["Cholangiocytes", "Hepatocytes", "Kuffler Cells"]
+      celltype.l2_levels: ["High Cycling", "Ogn+DcnhighCD34high CC", "Low Cycling", "IFN response CC",
+                           "Hypoxia CC", "Fibroblasts", "Endothelial Cells", "M1 like Macrophages",
+                           "M2 like Macrophages", "Monocytes", "Dendritic Cells", "Neutrophils",
+                           "T Cells", "NK Cells", "B Cells"]
+      celltype.l1_levels: ["Colon Cancer Cells", "Fibroblasts", "Endothelial Cells", "Macrophages",
+                           "Monocytes", "Dendritic Cells", "Neutrophils", "T NK Cells", "B Cells"]
+    corrected:
+      exclude_celltype.l2: ["Cholangiocytes", "Hepatocytes", "Kupffer Cells", "Erythrocytes"]
+      celltype.l2_levels: ["High Cycling", "Ogn+DcnhighCD34high CC", "Low Cycling", "IFN response CC",
+                           "Hypoxia CC", "Fibroblasts", "Endothelial Cells", "M1 like Macrophages",
+                           "M2 like Macrophages", "Monocytes", "Dendritic Cells", "Neutrophils",
+                           "T Cells", "NK Cells", "B Cells", "Plasma Cells"]
+      # "Plasma Cells" is listed in case plasma cells carry their own l1 label;
+      # a level with no cells is reported as zero.
+      celltype.l1_levels: ["Colon Cancer Cells", "Fibroblasts", "Endothelial Cells", "Macrophages",
+                           "Monocytes", "Dendritic Cells", "Neutrophils", "T NK Cells", "B Cells",
+                           "Plasma Cells"]
+    figures_use: "corrected"
+  # Niche identity across mice (per_mouse/niche_identity_*.csv): a mouse x niche
+  # enters with at least this many cells
+  niche_identity:
+    min_cells: 300
+  markers:                      # FindAllMarkers, as in the legacy script (S1B-C, Fig. 7C)
+    assay: "Updated_RNA"
+    only_pos: true
+    min_pct: 0.25
+    logfc_threshold: 0.25
+    top_n: 10
+    sets:                       # output name -> identity column
+      cluster: "ClusterID"
+      celltype.l2: "celltype.l2"
+      celltype.l3: "celltype.l3"
+      NicheID: "NicheID"
+  transcript_source:            # Fig. 4G
+    assay: "Updated_RNA"
+    genes: ["Spp1"]
+    # Mouse-level Spp1 source in niche T1 (figures/fig4.R SPP1_SOURCE_MOUSE; not used in the manuscript)
+    # among all cells of niche T1, counted in each tissue piece separately. Fig. 4G itself uses the
+    # table of all cells of the niche.
+    per_mouse_niche:
+      niches: ["T1"]
+      group_by: "celltype.l1"
+      min_niche_cells: 50       # mice below this are flagged in the table and figure
+
+  # Expression summarised by group of cells (mode `expression`): one table per set.
+  #   group_by   metadata column that forms the groups (rows of a dot plot)
+  #   split_by   optional second column; groups are formed and scaled within each of its levels
+  #   cells      metadata column -> values kept (all conditions must hold); omitted = all cells
+  #   in_object  keep only cells that are also in this object of paths.yml (the tumor object
+  #              holds the cells of the tumor niches used for the submitted panels 6E, 6J, 6O, S7A)
+  #   genes      the genes, in plotting order; or
+  #   markers    the top genes of each group in a marker table of mode `markers`, as the legacy
+  #              script chose them (top 5 by avg_log2FC, each gene once)
+  #   per_cell   also write the values of every cell (for violins)
+  # Gene lists of 6E, 7D and 7F were read from the submitted figure; the legacy scripts have no code
+  # for these panels (they were drawn interactively).
+  expression:
+    assay: "Updated_RNA"
+    layer: "data"
+    sets:
+      fig6E:  {group_by: "NicheID", in_object: "tumor_object", cells: {celltype.l2: ["T Cells"]},
+               genes: ["Gzmb", "Tnf", "Lamp2", "Prf1", "Lag3", "Tigit", "Pdcd1", "Tox"]}
+      fig6J:  {group_by: "SampleID", in_object: "tumor_object", cells: {celltype.l1: ["Colon Cancer Cells"]},
+               genes: ["Bax", "Bcl2", "Casp3", "Casp8", "Fas"]}
+      fig6O:  {group_by: "celltype.l2", in_object: "tumor_object",
+               genes: ["Cd44", "Itgav", "Itga8", "Itga5", "Itgb1", "Itgb5"]}
+      fig7C:  {group_by: "NicheID", markers: {set: "NicheID", top_n: 5, by: "avg_log2FC"}}
+      fig7D:  {group_by: "celltype.l2", genes: ["Ifit1", "Ifit3/b", "Ifitm3", "Stat1", "Oas1a/g", "Isg15", "Mx1", "Tap1"]}
+      fig7F:  {group_by: "celltype.l2", genes: ["Cxcl10", "Cxcr3", "Ccl2", "Ccr2", "Ccl5", "Ccr5"]}
+      figS1B: {group_by: "ClusterID", markers: {set: "cluster", top_n: 5, by: "avg_log2FC"}}
+      figS1C: {group_by: "celltype.l2", markers: {set: "celltype.l2", top_n: 5, by: "avg_log2FC"}}
+      figS7A: {group_by: "celltype.l2", split_by: "NicheID", in_object: "tumor_object", per_cell: true,
+               cells: {NicheID: ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]},
+               genes: ["Cd44", "Itgav", "Itga8", "Itga5", "Itgb1", "Itgb5"]}
+  embeddings:                   # per-cell plotting table (Fig. 2C-D, 3A-C, 4D, S2)
+    reduction: "harmony_umap"
+    assay: "Updated_RNA"
+    layer: "data"
+    genes: ["Spp1"]
+    columns: ["SampleID", "ClusterID", "celltype.l1", "celltype.l2", "NicheID", "Area_N_T",
+              "x_slide_mm", "y_slide_mm"]
+
+# Stage 09: mouse-level pseudobulk of raw Updated_RNA counts (gene level only;
+# gene-signature scores were dropped by the authors).
+pseudobulk_genes:
+  assay: "Updated_RNA"
+  min_cells: 100
+  primary_contrast: "Host OPN marginal KO-WT"
+  cell_scopes:
+    tumor:
+      filter: {celltype.l1: "Colon Cancer Cells"}
+      on_low: "stop"
+    tcell:
+      filter: {celltype.l1: "T NK Cells", celltype.l2: "T Cells"}
+      on_low: "flag"          # two mice have < 100 T cells; kept and flagged
+  analyses:
+    fig6k_apoptosis:          # the genes of Fig. 6J, at mouse level
+      scope: "tumor"
+      genes: ["Bax", "Bcl2", "Casp3", "Casp8", "Fas"]
+    tumor_immune:             # supplementary, mouse level
+      scope: "tumor"
+      genes: ["Gzmb", "Tnf", "Lamp2", "Prf1", "Lag3", "Tigit", "Pdcd1", "Tox"]
+    tcell_immune:             # supplementary, mouse level
+      scope: "tcell"
+      genes: ["Gzmb", "Tnf", "Lamp2", "Prf1", "Lag3", "Tigit", "Pdcd1", "Tox"]
+
+# Stages 08 and 11: niche reproducibility and spatial co-localization.
+# Input: the tumor-integrated object used by the R1 revision analyses
+# (paths.yml inputs$tumor_object). Coordinates are converted mm -> um.
+colocalization:
+  input: "tumor_object"
+  columns:
+    sample: "SampleID"
+    fov: "fov"
+    cell_type: "celltype.l2"
+    niche: "NicheID"
+    area: "Area_N_T"
+    x_mm: "x_slide_mm"
+    y_mm: "y_slide_mm"
+  pseudocount_edges: 0.5
+  n_perm: 999
+  target_pairs:                     # prespecified five-pair family
+    - {id: "T__DC",              A: "T Cells",                B: "Dendritic Cells"}
+    - {id: "Mono__IFN_CC",       A: "Monocytes",              B: "IFN response CC"}
+    - {id: "DC__IFN_CC",         A: "Dendritic Cells",        B: "IFN response CC"}
+    - {id: "DC__M1_Mac",         A: "Dendritic Cells",        B: "M1 like Macrophages"}
+    - {id: "Ogn_Dcn_CC__M2_Mac", A: "Ogn+DcnhighCD34high CC", B: "M2 like Macrophages"}
+
+  condition:                        # targeted pairs, all tumor-object cells
+    seed: 20260903
+    n_boot: 4999
+    workers: 1
+    primary_graph: "radius_40um"
+    graphs:
+      - {name: "radius_20um",  type: "radius", radius_um: 20}
+      - {name: "radius_30um",  type: "radius", radius_um: 30}
+      - {name: "radius_40um",  type: "radius", radius_um: 40}
+      - {name: "knn6_max40um", type: "knn", k: 6, max_distance_um: 40}
+    null_models: ["within_fov", "within_fov_area"]
+    min_cells_per_type_per_mouse: 20
+    min_fovs_with_both_types: 2
+
+  niche:                            # all cell-type pairs within each niche T1-T8
+    seed: 20260904
+    niches: ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]
+    primary_graph: "radius_40um"
+    graphs:
+      - {name: "radius_30um",  type: "radius", radius_um: 30}
+      - {name: "radius_40um",  type: "radius", radius_um: 40}
+      - {name: "radius_50um",  type: "radius", radius_um: 50}
+      - {name: "knn6_max40um", type: "knn", k: 6, max_distance_um: 40}
+    min_niche_cells_per_mouse: 100
+    min_niche_fovs_per_mouse: 2
+    min_cells_per_type_per_mouse_niche: 20
+    min_fovs_with_both_types: 2
+    min_mice_per_heatmap_pair: 3
+    representative_fov: {min_fov_cells: 100, min_niche_cells: 50, n_candidates: 5}
+
+  pooled:                           # all cells of each niche together; no mouse structure (decision of 4 Dec 2026)
+    seed: 20261204
+    primary_graph: "radius_40um"
+    graphs:
+      - {name: "radius_30um", type: "radius", radius_um: 30}
+      - {name: "radius_40um", type: "radius", radius_um: 40}
+      - {name: "radius_50um", type: "radius", radius_um: 50}
+    min_cells_per_type: 20          # cells of each type in the niche, over all fields (the submitted
+                                    # analysis had no minimum; 20 keeps the cell types its panels showed)
+    min_fovs_with_both_types: 3
+    min_cells_per_type_per_fov: 5   # a field counts in "fields that agree" with this many cells of both types
+
+# Stage 10: CellChat (predicted ligand-receptor communication).
+# Representative FOVs are the manuscript's FOVs (unchanged); the mouse-level
+# support analysis summarizes the focal pathway in every eligible mouse.
+cellchat:
+  input: "analysis_object"
+  assay: "SCT"
+  layer: "data"
+  seed: 20260905
+  nboot: 100
+  min_cells: 20                      # CellChat filterCommunication(min.cells)
+  truncated_mean_trim: 0.1
+  interaction_range_um: 250
+  contact_range_um: 10
+  k_min: 10
+  representative:                    # niche -> condition + FOV (per-slide FOV number)
+    - {niche: "T1", condition: "WTt-WTm", fov: 61,  panels: "Figure 4B; 4C; 4E; 4F; Figure S4A-D", focal_pathway: "SPP1"}
+    - {niche: "T2", condition: "WTt-KOm", fov: 314, panels: "Figure S4A-D"}
+    - {niche: "T3", condition: "WTt-WTm", fov: 36,  panels: "Figure S4A-D"}
+    - {niche: "T4", condition: "KOt-WTm", fov: 17,  panels: "Figure S4A-D"}
+    - {niche: "T5", condition: "KOt-KOm", fov: 183, panels: "Figure S4A-D"}
+    - {niche: "T6", condition: "WTt-KOm", fov: 299, panels: "Figure 7E; Figure S4A-D", focal_pathway: "CCL"}
+    - {niche: "T7", condition: "KOt-WTm", fov: 97,  panels: "Figure S4A-D"}
+    - {niche: "T8", condition: "WTt-KOm", fov: 198, panels: "Figure S4A-D"}
+  support:                           # mouse-level recurrence of the focal claims
+    min_niche_cells: 100
+    min_niche_fovs: 2
+    max_cells_per_type: 1000         # fixed-seed stratified cap per mouse-niche
+    pathways: ["SPP1", "CCL"]
+    claims:
+      - {niche: "T1", condition: "WTt-WTm", pathway: "SPP1", label: "SPP1 High Cycling to High Cycling",
+         sources: ["High Cycling"], target: "High Cycling"}
+      - {niche: "T6", condition: "WTt-KOm", pathway: "CCL", label: "CCL from pre-specified senders to Monocytes",
+         sources: ["High Cycling", "IFN response CC", "Monocytes"], target: "Monocytes"}
+  celltype_order: ["High Cycling", "Ogn+DcnhighCD34high CC", "Low Cycling", "IFN response CC", "Hypoxia CC",
+                   "Fibroblasts", "Endothelial Cells", "Hepatocytes", "Cholangiocytes", "M1 like Macrophages",
+                   "M2 like Macrophages", "Kupffer Cells", "Monocytes", "Dendritic Cells", "Neutrophils",
+                   "T Cells", "NK Cells", "B Cells", "Erythrocytes", "Plasma Cells"]
+
+# Stage 12: InSituCor spatially correlated gene modules.
+#   pooled: the original manuscript run (Fig. 7K, S8). The release uses the
+#           deposited result (paths.yml inputs$insitucor_result); `pooled`
+#           mode re-runs it exactly as executed (optional; long).
+#   mouse:  frozen-module replication inside each mouse (not used in the manuscript).
+# InSituCor subsamples cells with fixed internal seeds; its gene clustering (Leiden) is not seeded by the package.
+insitucor:
+  input: "analysis_object"
+  assay: "RNA"                      # raw counts, as in the executed analyses
+  pooled:                           # parameters of the executed manuscript run
+    conditionon: "SampleID"
+    k: 100
+    min_module_size: 2
+    max_module_size: 25
+    min_module_cor: 0.1
+    gene_weighting_rule: "inverse_sqrt"
+    roundcortozero: 0.1
+    max_cells: 100000
+    attribution_subset_size: 1000
+  # Corrected all-cells runs (4 Dec 2026). In the submitted run the cells of both slides lay in one
+  # coordinate plane (tissue = NULL), so cells of different slides were neighbours. Here the 100 nearest
+  # neighbours are taken on the same slide; everything else is as in `pooled` above.
+  #   frozen:   the modules of the submitted run (genes and weights), re-scored on the corrected neighbours
+  #   versions: modules rediscovered on the corrected neighbours, conditioned on the listed variables
+  #             (metadata columns; log_total_counts = log1p(nCount_RNA))
+  allcells:
+    slide_col: "slide_ID_numeric"
+    versions:
+      group:    {conditionon: ["SampleID"], label: "conditioned on group (as submitted)"}
+      celltype: {conditionon: ["celltype.l2", "SampleID", "log_total_counts", "propNegative"],
+                 label: "conditioned on cell type, group, counts, background"}
+    manuscript_version: "celltype"    # the run behind Fig. 7K and S8A of the manuscript (recommended 4 Dec after the
+                                      # comparison, docs/ANALYSIS_NOTES.md, note 7); "group" = the
+                                      # conditioning of the submission
+    neighbour_check_cells: 20000      # random cells used to measure cross-slide neighbours of the submitted definition
+    seed: 20261204                    # for the gene clustering (Leiden), which the package does not seed; the cell
+                                      # subsamples have fixed seeds inside the package
+  mouse:
+    target_modules: ["Cd74_H2.Ab1_32", "Isg15_Oas1a.g_25", "Slc2a1_Ndrg1_21", "Il10ra_Ccl4_12"]
+    k: 100
+    max_cells: 100000
+    attribution_subset_size: 5000
+    niche_tests:                    # prespecified module x niche associations
+      - {module: "Isg15_Oas1a.g_25", target_niche: "T6", conditions: ["WTt-KOm", "KOt-KOm"]}
+      - {module: "Cd74_H2.Ab1_32",   target_niche: "T7", conditions: ["KOt-WTm"]}
+    min_target_niche_cells: 100
+
+# Stage 13: myeloid trajectory (Fig. 5). Input: paths.yml inputs$myeloid_object
+# (Myeloid_cleaned.rds, from Rscripts/Myeloid_subset_analysis.R).
+# reproduce: the submitted Fig. 5 analysis exactly (Rscripts/New Pseudotime.R);
+# diagnose:  what drives the Fig. 5D result, and how it depends on the
+#            embedding, the cluster labels used as Slingshot nodes and the root.
+myeloid:
+  input: "myeloid_object"
+  label_col: "celltype.l2"
+  labels: ["M1 like Macrophages", "M2 like Macrophages", "Monocytes"]   # legacy factor order
+  root: "Monocytes"
+  cluster_col: "SCT_snn_res.0.2"       # the subset's own clusters (legacy marker table uses res 0.2)
+  assay: "Updated_RNA"
+  legacy:
+    reduction: "harmony_umap"
+    lineage_used: "Lineage1"           # the legacy panels used slingPseudotime_1 only
+    n_bins: 20                         # Fig. 5G: cut(pseudotime, breaks = 20)
+    trend_genes: ["Cxcl10"]            # Fig. 5F
+  revised:
+    variant: "harmony10_labels_known_ends"   # the fit of Fig. 5D-G
+    early_quantile: 0.25                     # "early" = lowest quarter of pseudotime over all cells
+  fig5b_genes: ["H2-Eb1", "H2-Ab1", "H2-Aa", "Cd74", "H2-DMb1", "Mrc1", "Pf4", "C1qa", "C1qc", "C1qb",
+                "Plac8", "Mx1", "Ifit3", "Cxcl10", "Srgn"]
+  diagnostics:
+    knn_k: 15
+    purity_query_cells: 20000
+    seed: 20260928
+    # Slingshot variants; "legacy" must match the reproduce run exactly.
+    # clusters: "labels" = label_col; "clusters" = cluster_col.
+    # start: a label, "auto" (the cluster richest in root-label cells), or null (unrooted).
+    variants:
+      legacy:                 {reduction: "harmony_umap", dims: 2,  clusters: "labels",   start: "Monocytes"}
+      umap_labels_unrooted:   {reduction: "harmony_umap", dims: 2,  clusters: "labels",   start: null}
+      umap_clusters_auto:     {reduction: "harmony_umap", dims: 2,  clusters: "clusters", start: "auto"}
+      harmony10_labels:       {reduction: "harmony",      dims: 10, clusters: "labels",   start: "Monocytes"}
+      harmony10_clusters_auto: {reduction: "harmony",     dims: 10, clusters: "clusters", start: "auto"}
+      harmony30_labels:       {reduction: "harmony",      dims: 30, clusters: "labels",   start: "Monocytes"}
+      pca10_labels:           {reduction: "pca",          dims: 10, clusters: "labels",   start: "Monocytes"}
+      # Known biology (authors' model): monocytes differentiate into
+      # macrophages, which become M1-like or M2-like. Root = monocytes and both
+      # macrophage states forced as endpoints, so M2 cannot be placed as an
+      # intermediate on the way to M1 (a single-path artefact of three nodes).
+      umap_labels_known_ends:        {reduction: "harmony_umap", dims: 2,  clusters: "labels",   start: "Monocytes", end: ["M1 like Macrophages", "M2 like Macrophages"]}
+      harmony10_labels_known_ends:   {reduction: "harmony",      dims: 10, clusters: "labels",   start: "Monocytes", end: ["M1 like Macrophages", "M2 like Macrophages"]}
+      harmony10_clusters_known_ends: {reduction: "harmony",      dims: 10, clusters: "clusters", start: "auto",      end: ["M1 like Macrophages", "M2 like Macrophages"]}
+      pca10_labels_known_ends:       {reduction: "pca",          dims: 10, clusters: "labels",   start: "Monocytes", end: ["M1 like Macrophages", "M2 like Macrophages"]}
+
+
+# Stage 14: images of single fields of view (Fig. 3F, 4I-L, 6C, 6M, 7H-J). The panels and their
+# fields are listed in config/fov_images.csv.
+fov_images:
+  input: "analysis_object"            # the object with the slide images (cell outlines, transcript positions)
+  assay: "Updated_RNA"
+  x_col: "x_slide_mm"                 # cell coordinates used to cut the field out of the slide image
+  y_col: "y_slide_mm"
+  min_cells: 900                      # `top_niche` considers fields with at least this many cells (legacy: N_fov > 900)
+  other_colour: "grey85"              # cells outside the `focus` cell types
+  cell_alpha: 0.5                     # as the legacy ImageDimPlot calls
+  border_size: 0.2
+  molecule_size: 0.1
+  max_molecules: 20000
+  base_size: 6
+  legend_max_entries: 8               # images with more colours than this are drawn without their key
+
+# Stage 16: hepatic stellate cells and Spp1 (Reviewer 2, comment 2).
+# Input: the analysis object (Updated_RNA raw counts of the genes below) or,
+# for a quick check without loading the object, the AtoMx exprMat flat files
+# (original segmentation; per-cell totals identical to Updated_RNA for 96% of cells).
+stellate:
+  input: "analysis_object"
+  assay: "Updated_RNA"
+  columns: {l1: "celltype.l1", l2: "celltype.l2", subcluster: "Sub_Cluter", niche: "NicheID",
+            fov: "fov", sample: "SampleID", x_mm: "x_slide_mm", y_mm: "y_slide_mm", nCount: "nCount_Updated_RNA"}
+  mesenchymal_label: "Fibroblasts"     # the only mesenchymal cell type in celltype.l2
+  liver_niches: ["L1", "L2"]           # every other niche (T1-T8) = tumor compartment
+  # States: each fibroblast sub-cluster (Sub_Cluter, from the tumor and liver
+  # annotation) is called Acta2-high when its pooled Acta2 >= acta2_cut
+  # transcripts per 10,000 (~8x the level in hepatocytes and tumor cells).
+  acta2_cut: 40
+  state_labels: {liver_low: "qHSC", liver_high: "aHSC", tumor_low: "CAF Acta2-low", tumor_high: "CAF Acta2-high"}
+  min_cells: 20                        # per mouse and state, for pseudobulk comparisons
+  genes:
+    # HSC identity on the 1,000-plex panel. Lrat, Reln, Des, Lhx2, Colec11,
+    # Ecm1, Gfap and Vipr1 are not on the panel.
+    hsc_identity: ["Rgs5", "Pdgfrb", "Hgf", "Ngfr", "Cxcl12", "Igfbp7", "Itga8", "Dcn"]
+    activation_core: ["Acta2", "Col1a1", "Col1a2", "Col3a1", "Tagln", "Timp1", "Fn1", "Fap"]
+    activation_extra: ["Col5a1", "Col5a2", "Col6a1", "Col6a2", "Col6a3", "Lum", "Mmp2", "Mmp9", "Mmp14",
+                       "Tgfb1", "Tgfbr1", "Tgfbr2", "Pdgfra", "Vim"]
+    other: ["Spp1", "Myh11", "Notch3", "Cspg4", "Ptprc", "Pecam1"]   # VSMC/pericyte and contamination checks
+  spp1:
+    gene: "Spp1"
+    neighbour_radius_um: 20
+    neighbour_bins: [0, 25, 75, 150, .inf]   # neighbourhood Spp1 per 10,000 transcripts
+    neighbour_comparators: ["Tumor cells", "Macrophages", "Monocytes"]   # tumor cells = negative control
+    high_expresser_min: 3                     # cells with >= this many Spp1 transcripts
+    # cell groups for the Spp1 source tables (celltype.l2 -> group); mesenchymal cells use their state
+    source_groups:
+      "Tumor cells": ["High Cycling", "Ogn+DcnhighCD34high CC", "Low Cycling", "IFN response CC", "Hypoxia CC"]
+      "Macrophages": ["M1 like Macrophages", "M2 like Macrophages"]
+      "Monocytes": ["Monocytes"]
+      "Kupffer cells": ["Kupffer Cells"]
+      "Cholangiocytes": ["Cholangiocytes"]
+      "Hepatocytes": ["Hepatocytes"]
+      "Endothelial cells": ["Endothelial Cells"]
+      "Other immune": ["Dendritic Cells", "Neutrophils", "T Cells", "NK Cells", "B Cells", "Plasma Cells"]
+      "Erythrocytes": ["Erythrocytes"]
+
+# figures/: presentation choices only (no statistics).
+figures:
+  fig4_spp1_source:
+    gene: "Spp1"
+    niche: "T1"
+    metric: "share_of_gene_counts"    # or "share_of_detected_cells"
+  pseudobulk:                          # mouse-level gene panels (not used in the manuscript)
+    condition_colours: {"WTt-WTm": "#B8B8B8", "WTt-KOm": "#7FC9C3", "KOt-WTm": "#4D4D4D", "KOt-KOm": "#007C73"}
+    fig6k_loo_gene: "Casp8"            # gene shown in the leave-one-mouse-out panel
+  insitucor:                           # Fig. 7K, S10 (all cells) and figS_insitucor_mouse.R (mouse replication)
+    module_labels:
+      Cd74_H2.Ab1_32: "Antigen presentation\n(Cd74-H2-Ab1)"
+      Isg15_Oas1a.g_25: "IFN response\n(Isg15-Oas1a/g)"
+      Slc2a1_Ndrg1_21: "Hypoxia/stress\n(Slc2a1-Ndrg1)"
+      Il10ra_Ccl4_12: "Immune effector\n(Il10ra-Ccl4)"
+    # listed in the manuscript order (Fig. 1H); the list order sets the legend order
+    condition_colours: {"WTt-WTm": "#4E79A7", "WTt-KOm": "#59A14F", "KOt-WTm": "#E15759", "KOt-KOm": "#9C6BB0"}
+    condition_shapes: {"WTt-WTm": 16, "WTt-KOm": 15, "KOt-WTm": 17, "KOt-KOm": 18}
+    fig7K_module: "Isg15_Oas1a.g_25"     # the interferon module of the submitted run; Fig. 7K shows its counterpart in
+                                         # the run insitucor$allcells$manuscript_version
+    figS8_modules: ["Cd74_H2.Ab1_32", "Il10ra_Ccl4_12", "Slc2a1_Ndrg1_21"]   # S8B-D of the submitted figure
+    # Manuscript panels at final size (place at 100%). In the R1 figures, panel K of Fig. 7 takes about
+    # 99 x 78 mm and Fig. S10 about 128 x 94 mm.
+    fontsize: 5.5                        # labels, pt (panel title 1.3 times that)
+    treeheight: 18                       # height of the dendrograms, pt
+    legend_title: "Correlation (r)"       # the values are correlations (author's wording, 4 Dec); the figure legend says of what
+    fig7K_title: "Contribution of cell types to module genes"
+    fig7K_size_mm: [99, 78]
+    figS8A: {min_genes: 5, title: "Contribution of cell types to module scores", size_mm: [128, 80]}
+    niche_claims: {"Isg15_Oas1a.g_25": "T6 IFN-response\nmodule", "Cd74_H2.Ab1_32": "T7 antigen-presentation\nmodule"}
+  fig5_one_axis:                       # Fig. 5E-G on the two-endpoint pseudotime (fig5.R R1_one_axis): geoms and colours of
+                                       # the submitted panels, at final size for the row C-G of Fig. 5 (place at 100%).
+                                       # The R1 figure is 161 mm wide; C and D take about 65 mm of the row, which is
+                                       # about 32 mm high. With the values below the row E-G is 94 x 33 mm.
+    base_size: 6.5                     # axis titles and panel titles in pt; tick labels and legend text are 0.8 of it (5.2 pt)
+    widths_mm: {E: 30, F: 26, G: 34}   # width of each panel file
+    panel_height_mm: 20                # height of the plotting area (axis to axis), the same in the three panels
+    gap_mm: 2                          # space between panels in the row file (Fig5EFG_R1_one_axis_row)
+    line_mm: {violin: 0.25, trend: 0.5, bins: 0.5}
+    titles: {E: "", F: "Cxcl10", G: ""}
+    labels: {E_y: "Pseudotime", F_x: "Pseudotime", F_y: "Expression\n(log-normalized)", G_x: "Pseudotime (bin)", G_y: "Fraction of cells"}
+    # Panel E, names under the violins. Short names keep the row low; the legend of panel C gives the
+    # full names with the same colours. For the full names on two lines (as in the earlier panel; the
+    # row is then about 8 mm higher):
+    #   celltype_labels: {"M1 like Macrophages": "M1-like\nMacrophages", "M2 like Macrophages": "M2-like\nMacrophages"}
+    #   E_label_angle: 45
+    celltype_labels: {"M1 like Macrophages": "M1-like", "M2 like Macrophages": "M2-like"}
+    E_label_angle: 30                  # 0 = level (needs a panel about 34 mm wide)
+    trend_colours: {Cxcl10: "#3A8FD9"}   # the blue of the submitted panel F
+    min_cells_per_bin: 0               # panel G: bins with fewer cells are not drawn (0 = all bins, as submitted;
+                                       # the two bins at each end hold fewer than 100 cells)
+  colocalization:                      # Fig. 6D, 7G and the mouse-level co-localization figures
+    condition_colours: {"WTt-WTm": "#3B6FB6", "WTt-KOm": "#59A89C", "KOt-WTm": "#E6A532", "KOt-KOm": "#C84C4C"}
+    z_limit: 7                         # display saturation of the triangle heatmaps
+    pair_labels: {T__DC: "T cells-DC", Mono__IFN_CC: "Monocytes-IFN-R CC", DC__IFN_CC: "DC-IFN-R CC",
+                  DC__M1_Mac: "DC-M1-like Mac", Ogn_Dcn_CC__M2_Mac: "Ogn/Dcn CC-M2-like Mac"}
+    fig6D_niches: ["T6", "T7"]           # panel D of the R1 figure (panel E of the submission)
+    fig7G_niche: "T6"
+    # Heat maps of the pooled analysis (stage 11 `pooled`: all cells of a niche).
+    # z: the panel of the manuscript, as submitted: z-score of the index-fixed
+    # null (mean of the two directions), open colour scale, cell types in the
+    # manuscript order, no pairs of a cell type with itself (not tested).
+    # log2: the effect size, log2(observed / expected) when all labels are
+    # shuffled within the field; it does not grow with the number of cells.
+    pooled_displays:
+      z:    {value: "index_fixed_z",   open: true, legend: "z-score"}
+      log2: {value: "log2_enrichment", limit: 0.5, inner_break: 0.25, legend: "log2\n(obs / exp)"}
+    # Layout of these heat maps, at final size (place at 100%), as in the panel of the R1 figure:
+    # row labels at the right, column labels written downwards from the diagonal, colour bar in the
+    # lower-left corner. A 17-type panel is about 49 x 42 mm with these values.
+    pooled_layout:
+      cell_mm: 1.75                    # side of one cell of the heat map
+      fontsize: 5                      # cell-type labels and colour bar, pt (5 pt is the smallest the journal accepts)
+      title_size: 6.5
+      title: "{niche}"                 # as in the R1 figure ("T6", "T7")
+      colour_bar_mm: [1.8, 10]         # width, height
+      diagonal: "grey"                 # pairs of a cell type with itself are not tested: "grey" (box in a colour that is
+                                       # not on the scale; authors' choice, 4 Dec), "outline", "zero" (colour of 0) or "blank"
+      label_expressions:               # labels with superscripts (R plotmath)
+        "Ogn+DcnhighCD34high CC": 'Ogn^"+"*Dcn^hi*CD34^hi~CC'
+    term_labels: {tumor_spp1KO: "Tumor KO", host_spp1KO: "Host KO", "tumor_spp1KO:host_spp1KO": "Tumor x host"}
+  descriptive:                         # Fig. 2C-E, 3A-E, 4A, 4D, 4H (stage 07 tables + per-cell table)
+    flip_xy: true                      # spatial maps drawn as Seurat ImageDimPlot does (slide y horizontal)
+    umap_point_size: 0.3
+    spatial_point_size: 0.4
+    area_levels: ["Tumor", "Tumor-Liver Interface", "Liver"]
+    # = scCustomize polychrome[c(4, 20, 21)] as in the legacy script (= color.clust[c(2, 18, 19)])
+    area_colours: {"Tumor": "#FE00FA", "Tumor-Liver Interface": "#FBE426", "Liver": "#1CBE4F"}
+    niche_levels: ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "L1", "L2"]   # order of the unnamed color.niche
+    tumor_l1_labels: ["Colon Cancer Cells"]
+    cancer_subtypes: ["High Cycling", "Ogn+DcnhighCD34high CC", "Low Cycling", "IFN response CC", "Hypoxia CC"]
+    fig4A_niche: "T1"                  # niche of Fig. 4A and of the CellChat panels 4B, 4C, 4D, 4E
+    fig4_pathway: "SPP1"               # CellChat pathway of Fig. 4D-E
+    fig4_pathway_label: "Spp1"
+    # Size (width, height in mm) of the CellChat panels, matched to their places in the
+    # assembled Figure 4 (Figure_4_V1, 5 Dec 2026; there 4B, 4C, Spp1 network = D, roles = E).
+    fig4_cellchat_mm: {B: [55, 47], C: [52, 46.5], D: [52.5, 41], E: [74, 38.6]}
+    fig4C_pathway_pt: 2.6              # size of the pathway names in 4C (all pathways, as CellChat draws them)
+    fig4C_top_n: 20                    # Fig. 4C: the 20 strongest pathways (99.98% of the outgoing strength in T1); null = all
+    fig7_pathway: "CCL"                # CellChat pathway of Fig. 7E (niche colocalization$fig7G_niche)
+    fig7B_celltypes: ["IFN response CC", "M1 like Macrophages", "M2 like Macrophages", "Monocytes", "Dendritic Cells", "T Cells"]
+    # Supplementary Fig. S2A-B: cell type (celltype.l2) -> label of the row
+    figS2A_celltypes: {"High Cycling": "High cycling cancer cells", "Hypoxia CC": "Hypoxia cancer cells",
+                       "IFN response CC": "IFN response cancer cells", "Low Cycling": "Low cycling cancer cells",
+                       "Ogn+DcnhighCD34high CC": "Ogn+Dcn-high CD34-high cancer cells"}
+    figS2B_celltypes: {"B Cells": "B cells", "Dendritic Cells": "Dendritic cells", "Kupffer Cells": "Kupffer cells",
+                       "M1 like Macrophages": "M1-like macrophages", "M2 like Macrophages": "M2-like macrophages",
+                       "Monocytes": "Monocytes", "Neutrophils": "Neutrophils", "NK Cells": "NK cells",
+                       "Plasma Cells": "Plasma cells", "T Cells": "T cells"}
+    fig4_spp1_umap:
+      gene: "Spp1"
+      # Authors' rule (first author, 29 Sep 2026): expression is set to 0 in tumor
+      # cells of tumor-OPN-KO samples and in all non-tumor cells of host-OPN-KO
+      # samples. An unmasked version and the counts of masked cells are also written.
+      genotype_mask: true
+  stellate:                            # stage 16 (Supplementary Fig. S3)
+    condition_colours: {"WTt-WTm": "#4E79A7", "WTt-KOm": "#59A14F", "KOt-WTm": "#E15759", "KOt-KOm": "#9C6BB0"}
+    condition_shapes: {"WTt-WTm": 16, "WTt-KOm": 15, "KOt-WTm": 17, "KOt-KOm": 18}
+    # the four states never share a hue
+    state_colours: {"qHSC": "#14A38B", "aHSC": "#3554A5", "CAF Acta2-high": "#E8890C", "CAF Acta2-low": "#B8336A",
+                    "Tumor cells": "#7F7F7F", "Macrophages": "#6A51A3", "Monocytes": "#C59BD1"}
+    # panel g: share of tumor-niche Spp1 transcripts by source, host-WT mice
+    source_groups_g: ["Macrophages", "CAF Acta2-high", "CAF Acta2-low", "Cholangiocytes"]   # shown separately; other host groups pooled
+    source_colours_g: {"Tumor cells": "#7F7F7F", "Macrophages": "#6A51A3", "CAF Acta2-high": "#E8890C",
+                       "CAF Acta2-low": "#B8336A", "Cholangiocytes": "#2B8CBE", "Other host cells": "#7E9A2A",
+                       "Host cells: neighbour signal": "#DADADA"}
+    spatial:                           # figures/figS_stellate_spatial.R
+      background_colours: {"Tumor-niche cell": "#D2D2D2", "Liver-niche cell": "#F1E6CC"}
+      # representative mouse per condition = most tumor-liver interface FOVs
+      # (liver-niche share of cells within interface_liver_share); representative
+      # FOV in that mouse = largest minimum count over the four states (ties: most state cells)
+      interface_liver_share: [0.15, 0.85]
+      overview_point_size: 0.35
+      overview_state_size: 0.9
+      zoom_point_size: 0.9
+      zoom_state_size: 1.8
+      scale_bar_um: 100
+    dot_genes: ["Hgf", "Ngfr", "Rgs5", "Cxcl12", "Igfbp7", "Itga8", "Dcn", "Pdgfrb",
+                "Acta2", "Tagln", "Col1a1", "Col1a2", "Col3a1", "Fn1", "Timp1", "Fap",
+                "Col5a1", "Col6a3", "Mmp2", "Mmp14", "Vim", "Myh11", "Spp1"]
+    paired_genes: ["Hgf", "Cxcl12", "Rgs5", "Acta2", "Col1a1", "Timp1"]
+    # figures/figS_stellate_compact.R: one four-panel figure for Reviewer 2,
+    # comment 2 (location, identity, Spp1 per cell, share of Spp1 transcripts)
+    compact:
+      condition: "WTt-WTm"             # the only group with WT tumor cells and a WT host
+      # the manuscript version (all cells; the default of figures/figS_stellate_compact.R)
+      figure_name: "FigS3"             # folder and file names: FigS3 (whole figure), FigS3A ... FigS3D (single panels)
+      figure_title: "Figure S3"        # printed above the whole figure ("" = none)
+      panel_tags: "A"                  # panel letters A-D (the mouse-level version uses a-d)
+      caf_label: "CAF"                 # the two CAF states are shown as one group
+      dot_genes: ["Hgf", "Ngfr", "Rgs5", "Cxcl12", "Acta2", "Tagln", "Col1a1", "Col1a2", "Timp1"]
+      # cell groups of panels c and d; in c each group is measured in its own compartment
+      tumor_groups: ["Tumor cells", "Macrophages", "CAF"]
+      liver_groups: ["Cholangiocytes", "aHSC", "qHSC"]
+      other_label: "Other cells"
+      colours: {"Tumor cells": "#7F7F7F", "Macrophages": "#6A51A3", "Cholangiocytes": "#2B8CBE",
+                "CAF": "#E8890C", "aHSC": "#3554A5", "qHSC": "#14A38B", "Other cells": "#DADADA"}
+  # Composite supplementary figures (figures/supplement_common.R and the
+  # figS_niches, figS_cellchat, figS_myeloid_mouse, figS_mouse_support and
+  # figS_ifn_module scripts; drafted during the revision; not in the manuscript).
+  # Conditions are drawn in the manuscript's own colours (color.sample of the
+  # saved palette, as in the main figures) in all of them.
+  supplement:
+    condition_shapes: {"WTt-WTm": 16, "WTt-KOm": 15, "KOt-WTm": 17, "KOt-KOm": 18}
+    niches:
+      point_size: 0.42                 # cell centroids in the niche fields
+      scale_bar_um: 100
+      heat_colours: ["#FFFFFF", "#C6DBEF", "#4292C6", "#08306B"]   # prevalence, 0 to heat_max_percent
+      heat_max_percent: 70
+      q_highlight: 0.05                # model q values below this are printed in bold
+      # The stage-08 model is lm(logit prevalence ~ tumor * host) with WT as the
+      # reference level, so the first two terms are effects at the WT level of the
+      # other factor, not effects averaged over it.
+      term_labels:
+        tumor_spp1KO: "Tumor KO\n(in WT hosts)"
+        host_spp1KO: "Host KO\n(in WT tumors)"
+        "tumor_spp1KO:host_spp1KO": "Tumor x host\ninteraction"
+      min_share_shown: 0.05            # composition bars: cell types below this share in every niche are pooled
+      other_label: "Other cell types"
+    cellchat:
+      # the fields are cellchat$representative; edges weaker than this share of
+      # the strongest edge of the panel (all niches) are not drawn
+      min_edge_fraction: 0                # every predicted interaction is drawn (as CellChat does)
+      edge_width_max: 2.2              # line width (mm) of the strongest edge
+      width_key: [0.25, 0.5, 1]        # line-width key, as shares of the strongest edge
+      pathway: "SPP1"
+    # host contrasts written under each gene of the pseudobulk panels (stage 09)
+    host_contrasts:
+      "Host OPN marginal KO-WT": "all tumors"
+      "Host OPN KO-WT | tumor WT": "WT tumors"
+      "Host OPN KO-WT | tumor KO": "KO tumors"
+    exhaustion:
+      analysis: "tcell_immune"
+      genes: ["Lag3", "Tigit", "Pdcd1", "Tox"]
+    apoptosis:
+      analysis: "fig6k_apoptosis"
+    niche_claims:                      # x-axis labels of the two prespecified module-niche tests (stage 12)
+      Isg15_Oas1a.g_25: "IFN response\nin T6"
+      Cd74_H2.Ab1_32: "Antigen\npresentation\nin T7"
+    myeloid:
+      summaries:                       # columns of 13_myeloid_trajectory/revised/mouse_summary.csv
+        fraction_early: "Cells in early pseudotime"
+        median_pseudotime: "Median pseudotime"
+      percent: ["fraction_early"]

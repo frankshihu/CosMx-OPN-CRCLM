@@ -1,0 +1,76 @@
+figure,panel,content,type,analysis,figure_script,output_file,run_script,status,to_confirm
+Fig1,A-N,"Human data (TCGA, scRNA-seq), ELISA, tumor model, histology",not CosMx,,,,,,
+Fig2,A,Schematic of the CosMx experiment,schematic,,,,,,
+Fig2,B,AtoMx immunofluorescence image,AtoMx export,,,,,,
+Fig2,C,UMAP of the 21 unsupervised clusters,cosmx,scripts/07_descriptive.R embeddings,figures/fig2.R C,Fig2/Fig2C,run_r1_panels.sh fig2,drawn from the tables of the real data,
+Fig2,D,"UMAP of the annotated cell types, all cells and by sample",cosmx,scripts/07_descriptive.R embeddings,figures/fig2.R D,Fig2/Fig2D,run_r1_panels.sh fig2,drawn from the tables of the real data,
+Fig2,E,Cell-type proportions inside the tumor nodules,cosmx,scripts/07_descriptive.R proportions,figures/fig2.R E,Fig2/Fig2E,run_r1_panels.sh fig2,drawn from the tables of the real data,
+Fig3,A,"Spatial map: tumor, interface and liver regions",cosmx,scripts/07_descriptive.R embeddings,figures/fig3.R A,Fig3/Fig3A,run_r1_panels.sh fig3,drawn from the tables of the real data,"key of the published panel reads ""Tumo-liver interface"" (typo)"
+Fig3,B,Spatial map: cell types,cosmx,scripts/07_descriptive.R embeddings,figures/fig3.R B,Fig3/Fig3B,run_r1_panels.sh fig3,drawn from the tables of the real data,
+Fig3,C,"Spatial map: niches T1-T8, L1-L2",cosmx,scripts/07_descriptive.R embeddings,figures/fig3.R C,Fig3/Fig3C,run_r1_panels.sh fig3,drawn from the tables of the real data,
+Fig3,D,Niche proportions inside the tumor nodules by sample,cosmx,scripts/07_descriptive.R proportions,figures/fig3.R D,Fig3/Fig3D,run_r1_panels.sh fig3,drawn from the tables of the real data,
+Fig3,E,Cell-type composition of each niche,cosmx,scripts/07_descriptive.R proportions,figures/fig3.R E,Fig3/Fig3E,run_r1_panels.sh fig3,drawn from the tables of the real data,
+Fig3,F,"One field of view per niche, coloured by cell type",cosmx image,scripts/14_fov_images.R,(drawn by the stage script),Fig3/Fig3F_T1 ... Fig3F_T8,run_expression_and_images.sh,code tested on synthetic data only,field of view TO CONFIRM against the published panel (config/fov_images.csv)
+Fig4,A,Cell-type composition of niche T1,cosmx,scripts/07_descriptive.R proportions,figures/fig4.R A,Fig4/Fig4A,run_r1_panels.sh fig4,drawn from the tables of the real data,
+Fig4,B,"CellChat, T1 field: interaction strength between cell types (circle)",cosmx,scripts/10_cellchat.R,figures/fig4.R B,Fig4/Fig4B,run_r1_panels.sh fig4,drawn from the tables of the real data,
+Fig4,C,"CellChat, T1 field: outgoing signaling, 20 strongest pathways",cosmx,scripts/10_cellchat.R,figures/fig4.R C,Fig4/Fig4C,run_r1_panels.sh fig4,drawn from the tables of the real data,figures/fig4.R C_ALL draws all 47 pathways
+Fig4,D,"CellChat, T1 field: SPP1 network (circle)",cosmx,scripts/10_cellchat.R,figures/fig4.R D,Fig4/Fig4D,run_r1_panels.sh fig4,drawn from the tables of the real data,was panel 4E of the 1 Dec figure
+Fig4,E,"CellChat, T1 field: network centrality in the SPP1 pathway",cosmx,scripts/10_cellchat.R centrality,figures/fig4.R E,Fig4/Fig4E,run_expression_and_images.sh centrality; run_r1_panels.sh fig4,drawn from the tables of the real data,was panel 4F of the 1 Dec figure
+Fig4,F,Cancer-cell subtype proportions in the tumor nodules,cosmx,scripts/07_descriptive.R proportions,figures/fig4.R F,Fig4/Fig4F,run_r1_panels.sh fig4,drawn from the tables of the real data,was panel 4H of the 1 Dec figure
+Fig4,G-H,T1 field: niche (G) and high-cycling cancer cells with Spp1 and Cd44 transcripts (H),cosmx image,scripts/14_fov_images.R,(drawn by the stage script),"Fig4/Fig4G, Fig4/Fig4H",run_expression_and_images.sh,code tested on synthetic data only,field of view TO CONFIRM against the published panel (config/fov_images.csv); were panels 4I-J of the 1 Dec figure
+Fig4,I-J,T5 field: niche (I) and low-cycling cancer cells with Cd44 transcripts (J),cosmx image,scripts/14_fov_images.R,(drawn by the stage script),"Fig4/Fig4I, Fig4/Fig4J",run_expression_and_images.sh,code tested on synthetic data only,field of view TO CONFIRM against the published panel (config/fov_images.csv); were panels 4K-L of the 1 Dec figure
+Fig4,K-P,"Ki-67 IHC, proliferation assays, MEK/ERK western blots",not CosMx,,,,,,
+Fig5,A,Myeloid composition of the tumor nodules (donuts),cosmx,scripts/07_descriptive.R proportions,figures/fig5.R A,Fig5/Fig5A,run_r1_panels.sh fig5,drawn from the tables of the real data,
+Fig5,B,Differential expression between the three myeloid types,cosmx,scripts/13_myeloid_trajectory.R,figures/fig5.R B,Fig5/Fig5B,run_r1_panels.sh fig5,drawn from the tables of the real data,
+Fig5,C,UMAP of the myeloid cells by cell type,cosmx,scripts/13_myeloid_trajectory.R,figures/fig5.R CD,Fig5/Fig5C,run_r1_panels.sh fig5,drawn from the tables of the real data,
+Fig5,D,UMAP coloured by pseudotime (two-endpoint Slingshot fit),cosmx,scripts/13_myeloid_trajectory.R revised,figures/fig5.R R1,Fig5/Fig5D_R1,run_r1_panels.sh fig5,drawn from the tables of the real data,
+Fig5,E,Pseudotime by cell type (violins),cosmx,scripts/13_myeloid_trajectory.R one_axis,figures/fig5.R R1_one_axis,Fig5/Fig5E_R1_one_axis,run_fig5_efg.sh,verified on the real data (run script with checks),
+Fig5,F,Cxcl10 expression along pseudotime,cosmx,scripts/13_myeloid_trajectory.R one_axis,figures/fig5.R R1_one_axis,Fig5/Fig5F_R1_one_axis,run_fig5_efg.sh,verified on the real data (run script with checks),
+Fig5,G,Fraction of the cells of each group per pseudotime interval,cosmx,scripts/13_myeloid_trajectory.R one_axis,figures/fig5.R R1_one_axis,Fig5/Fig5G_R1_one_axis_pooled,run_fig5_efg.sh,verified on the real data (run script with checks),
+Fig5,H-S,"Flow cytometry, bone-marrow macrophage polarization, monocyte-T cell and phagocytosis assays, anti-PD-1",not CosMx,,,,,,
+Fig6,A,T cells as a share of the tumor-nodule cells by sample,cosmx,scripts/07_descriptive.R proportions,figures/fig6.R A,Fig6/Fig6A,run_r1_panels.sh fig6,drawn from the tables of the real data,
+Fig6,B,T cells as a share of the cells of each niche,cosmx,scripts/07_descriptive.R proportions,figures/fig6.R B,Fig6/Fig6B,run_r1_panels.sh fig6,drawn from the tables of the real data,
+Fig6,C,"Fields of view of niches T6 and T7, niche-defining immune cells",cosmx image,scripts/14_fov_images.R,(drawn by the stage script),"Fig6/Fig6C_T6, Fig6/Fig6C_T7",run_expression_and_images.sh,code tested on synthetic data only,field of view TO CONFIRM against the published panel (config/fov_images.csv)
+Fig6,D,Co-localization of cell types in T6 and T7 (z-score),cosmx,scripts/11_colocalization.R pooled,figures/fig6.R D,"Fig6/Fig6D_T6_z, Fig6/Fig6D_T7_z",run_pooled_colocalization.sh,verified on the real data (run script with checks),
+Fig6,E,Cytotoxicity and exhaustion transcripts in T cells by niche,cosmx,scripts/07_descriptive.R expression,figures/fig6.R E,Fig6/Fig6E,run_expression_and_images.sh,code tested on synthetic data only,
+Fig6,"F-I, K, L, N, P, Q","Flow cytometry, CD8 and TUNEL IHC, human receptor expression, killing assays",not CosMx,,,,,,N is human scRNA-seq (other authors)
+Fig6,J,Apoptosis transcripts in the cancer cells of each sample,cosmx,scripts/07_descriptive.R expression,figures/fig6.R J,Fig6/Fig6J,run_expression_and_images.sh,code tested on synthetic data only,"published y-axis reads ""Medium expression""; the value is the mean"
+Fig6,M,"T6 field with tumor cells, T cells and Gzmb/Tnf/Casp8/Casp3 transcripts",cosmx image,scripts/14_fov_images.R,(drawn by the stage script),Fig6/Fig6M,run_expression_and_images.sh,code tested on synthetic data only,field of view TO CONFIRM against the published panel (config/fov_images.csv); the published panel has two hand-drawn insets
+Fig6,O,Spp1 receptor transcripts by cell type,cosmx,scripts/07_descriptive.R expression,figures/fig6.R O,Fig6/Fig6O,run_expression_and_images.sh,code tested on synthetic data only,
+Fig7,A,Share of niches T6 and T7 by sample,cosmx,scripts/07_descriptive.R proportions,figures/fig7.R A,Fig7/Fig7A,run_r1_panels.sh fig7,drawn from the tables of the real data,
+Fig7,B,Cell-type composition of niches T6 and T7,cosmx,scripts/07_descriptive.R proportions,figures/fig7.R B,Fig7/Fig7B,run_r1_panels.sh fig7,drawn from the tables of the real data,
+Fig7,C,Differentially expressed genes across the niches,cosmx,scripts/07_descriptive.R expression,figures/fig7.R C,Fig7/Fig7C,run_expression_and_images.sh,code tested on synthetic data only,
+Fig7,D,IFN-response program genes by cell type,cosmx,scripts/07_descriptive.R expression,figures/fig7.R D,Fig7/Fig7D,run_expression_and_images.sh,code tested on synthetic data only,
+Fig7,E,"CellChat, T6 field: CCL network (circle)",cosmx,scripts/10_cellchat.R,figures/fig7.R E,Fig7/Fig7E,run_r1_panels.sh fig7,drawn from the tables of the real data,
+Fig7,F,Chemokines and their receptors by cell type,cosmx,scripts/07_descriptive.R expression,figures/fig7.R F,Fig7/Fig7F,run_expression_and_images.sh,code tested on synthetic data only,
+Fig7,G,Co-localization of cell types in T6 (z-score),cosmx,scripts/11_colocalization.R pooled,figures/fig7.R G,Fig7/Fig7G_pooled_z,run_pooled_colocalization.sh,verified on the real data (run script with checks),
+Fig7,H-J,"T6 field: niche (H), IFN-response cancer cells and monocytes with Ccl2/Ccr2 (I), adaptive immune cells (J)",cosmx image,scripts/14_fov_images.R,(drawn by the stage script),"Fig7/Fig7H, Fig7I, Fig7J",run_expression_and_images.sh,code tested on synthetic data only,field of view TO CONFIRM against the published panel (config/fov_images.csv)
+Fig7,K,Contribution of cell types to the genes of the interferon module,cosmx,scripts/12_insitucor.R allcells,figures/fig7.R K,Fig7/Fig7K_R1,run_fig7k_insitucor.sh,verified on the real data (run script with checks),
+Fig7,L-M,Liver metastases after anti-IFNAR1 treatment,not CosMx,,,,,,
+Fig8,A-L,Anti-OPN therapy in the syngeneic and PDX models,not CosMx,,,,,,
+FigS1,A,AtoMx immunofluorescence and segmentation images,AtoMx export,,,,,,
+FigS1,B,Marker genes of the 21 unsupervised clusters,cosmx,scripts/07_descriptive.R expression,figures/figS1.R B,FigS1/FigS1B,run_expression_and_images.sh,code tested on synthetic data only,
+FigS1,C,Marker genes of the annotated cell types,cosmx,scripts/07_descriptive.R expression,figures/figS1.R C,FigS1/FigS1C,run_expression_and_images.sh,code tested on synthetic data only,
+FigS2,A,Spatial maps and UMAPs of the cancer-cell subtypes,cosmx,scripts/07_descriptive.R embeddings,figures/figS2.R A,FigS2/FigS2A,run_r1_panels.sh figS2,drawn from the tables of the real data,
+FigS2,B,Spatial maps and UMAPs of the other cell types,cosmx,scripts/07_descriptive.R embeddings,figures/figS2.R B,FigS2/FigS2B,run_r1_panels.sh figS2,drawn from the tables of the real data,
+FigS2,C,"One field of view per niche, coloured by niche",cosmx image,scripts/14_fov_images.R,(drawn by the stage script),FigS2/FigS2C_T1 ... FigS2C_T8,run_expression_and_images.sh,code tested on synthetic data only,field of view TO CONFIRM against the published panel (config/fov_images.csv)
+FigS3,A-D,Hepatic stellate cells and CAFs as a source of Spp1,cosmx,scripts/16_stellate_cells.R pooled,figures/figS_stellate_compact.R,"FigS3/FigS3, FigS3A ... FigS3D",run_figS3_stellate.sh,verified on the real data (run script with checks),
+FigS4,A,"CellChat, T1-T8 fields: number of predicted interactions (circles)",cosmx,scripts/10_cellchat.R,figures/figS4.R A,FigS4/FigS4A,run_r1_panels.sh figS4,drawn from the tables of the real data,
+FigS4,B,"CellChat, T1-T8 fields: interaction strength (circles)",cosmx,scripts/10_cellchat.R,figures/figS4.R B,FigS4/FigS4B,run_r1_panels.sh figS4,drawn from the tables of the real data,
+FigS5,whole figure,"CellChat, T1-T8 fields: incoming signaling patterns",cosmx,scripts/10_cellchat.R,figures/figS4.R C,FigS4/FigS4C,run_r1_panels.sh figS4,drawn from the tables of the real data,script and file keep the earlier number (was Fig. S4C)
+FigS6,whole figure,"CellChat, T1-T8 fields: outgoing signaling patterns",cosmx,scripts/10_cellchat.R,figures/figS4.R D,FigS4/FigS4D,run_r1_panels.sh figS4,drawn from the tables of the real data,script and file keep the earlier number (was Fig. S4D)
+FigS7,A-I,"Myeloid cell lines, PGE2, gating schemes",not CosMx,,,,,,
+FigS8,A-B,AKT and WNT western blots,not CosMx,,,,,,
+FigS9,A,Spp1 receptors by cell type within each niche (violins),cosmx,scripts/07_descriptive.R expression,figures/figS7.R,FigS7/FigS7A,run_expression_and_images.sh,code tested on synthetic data only,script and file keep the earlier number (was Fig. S7A)
+FigS9,B-C,Human receptor expression; anti-CD44 proliferation,not CosMx,,,,,,B is human scRNA-seq (other authors)
+FigS10,whole figure,Contribution of cell types to the spatially correlated gene modules,cosmx,scripts/12_insitucor.R allcells,figures/figS8.R,FigS8/FigS8A_R1,run_fig7k_insitucor.sh,verified on the real data (run script with checks),script and file keep the earlier number (was Fig. S8A)
+FigS11,whole figure,Liver histology after anti-IFNAR1 treatment,not CosMx,,,,,,
+-,-,Spp1 UMAP by sample (panel 4D of the 1 Dec figure),cosmx,scripts/07_descriptive.R embeddings,figures/fig4.R SPP1_UMAP,Fig4/Fig4_Spp1_UMAP,run_r1_panels.sh fig4,not in the final figure; the Results still cite it,"authors: panel removed from Figure 4, text not updated"
+-,-,Source of the Spp1 transcripts of niche T1 (panel 4G of the 1 Dec figure),cosmx,scripts/07_descriptive.R source,figures/fig4.R SPP1_SOURCE,Fig4/Fig4_Spp1_source_T1,run_r1_panels.sh fig4,not in the final figure; the Results still cite it,"authors: panel removed from Figure 4, text not updated"
+-,-,MAPK signature score (panel 4Q of the submission),removed,,,,,signature-score analyses dropped by the authors; replaced by western blots,
+-,-,State markers along a scVI pseudotime (panel 5H of the 1 Dec figure),removed,,,,,removed from the pipeline at the authors' request,
+-,-,"Spp1 source in T1, one pie per mouse",cosmx,scripts/07_descriptive.R source,figures/fig4.R SPP1_SOURCE_MOUSE,Fig4/Fig4_Spp1_source_T1_mouse,,not in the manuscript (mouse level),
+-,-,Pseudotime summaries per mouse,cosmx,scripts/13_myeloid_trajectory.R,figures/fig5.R R1_one_axis_mouse,,,not in the manuscript (mouse level),
+-,-,Co-localization and apoptosis genes per mouse,cosmx,"scripts/11_colocalization.R, 09_pseudobulk_genes.R",figures/fig6.R D_mouse apoptosis_mouse,,run_design.sh,not in the manuscript (mouse level),
+-,-,Co-localization in T6 per mouse,cosmx,scripts/11_colocalization.R,figures/fig7.R G_mouse,,run_design.sh,not in the manuscript (mouse level),
+-,-,Mouse-level composite supplementary figures,cosmx,scripts/07-16 (mouse-level modes),"figures/figS_coloc_niches.R, figS_niche_prevalence_mouse.R, figS_cellchat_mouse.R, figS_coloc_radius.R, figS_insitucor_mouse.R, figS_pseudobulk_genes.R, figS_mouse_support.R, figS_myeloid_mouse.R, figS_niches.R, figS_ifn_module.R, figS_cellchat.R, figS_stellate.R, figS_stellate_spatial.R",,run_design.sh,not in the manuscript (mouse level); kept for studies with identified animals,

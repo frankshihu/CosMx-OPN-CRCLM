@@ -1,0 +1,51 @@
+# Local configuration (absolute paths live here only)
+config/paths.yml
+
+# Generated outputs and data
+results/
+results_*/
+design_check_report.txt
+*.rds
+*.Rds
+*.RDS
+*.RData
+*.Rdata
+*.h5ad
+*.h5
+*.csv.gz
+*.tsv.gz
+
+# Superseded files set aside for deletion
+_to_delete/
+
+# R / RStudio
+.Rhistory
+Rplots.pdf
+*.rda
+*.qs
+.RData
+.Rproj.user/
+*.Rproj
+renv/library/
+renv/staging/
+renv/local/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+
+# Secrets (never commit)
+.Renviron
+.env
+*.pem
+*.token
+.github_token
+
+# Site-specific configuration
+.local/

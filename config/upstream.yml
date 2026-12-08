@@ -1,0 +1,305 @@
+# Settings of the upstream steps (scripts/01_reference.R ... 06c_myeloid_object.R):
+# how the analysis objects were built from the AtoMx exports. These steps are
+# provenance code: they record what was done and are not re-run for the release
+# (docs/UPSTREAM.md). Every value below is taken from the original scripts in
+# Rscripts/ (named in each script header); values marked "reconstructed" were
+# inferred because no saved script records them.
+#
+# Paths are relative to `legacy_root` of config/paths.yml. A step writes only to
+# results/upstream/<step>/ and never changes an existing object.
+
+# ---- inputs and the existing objects each step corresponds to -----------------
+inputs:
+  slides:
+    KOKOM1:
+      atomx_object: "Liver_KOKOM1/seuratObject_KOKOM1.RDS"        # AtoMx Seurat export
+      transcripts: "flatFiles/KOKOM1/KOKOM1_tx_file.csv.gz"        # AtoMx transcript flat file
+    WTKOM1:
+      atomx_object: "Liver_WTKOM1/seuratObject_WTKOM1.RDS"
+      transcripts: "flatFiles/WTKOM1/WTKOM1_tx_file.csv.gz"
+  # Label-transfer reference (MC38 scRNA-seq, GSE164908, + mouse liver atlas). The per-slide
+  # scripts read merged.MC38_celltype_l2.liver.rds (20 May 2025). No saved script records how
+  # that file was made: scripts/01_reference.R is the later rebuild of 28 Jul 2025
+  # (merged.MC38_celltype_l2.liver_07_28_25.rds), whose labels differ (docs/UPSTREAM.md).
+  # The 20 May file is the one to deposit; the authors confirmed its folder (5 Dec 2026).
+  reference: "Reference_datasets/GSE164908_RAW/MC38/Results/merged.MC38_celltype_l2.liver.rds"
+  reference_sources:
+    liver_atlas_counts: "Reference_datasets/rawData_mouseStSt/countTable_mouseStSt"
+    liver_atlas_annotation: "Reference_datasets/rawData_mouseStSt/annot_mouseStStAll.csv"
+    mc38_object: "Reference_datasets/GSE164908_RAW/MC38/Results/Seurat_MC38.integrated_05_19_25.Rds"
+  # Hand-set cell labels of the tumor and liver compartments (step 05): one table per
+  # subcluster with the label of every cell after the overrides below. To be deposited
+  # with the analysis objects; step 05 uses them when present.
+  annotation_tables: "Integrated/03_cluster_annotation"
+  label_tables:
+    tumor: "Integrated/06_rds_outputs/colon_cancer_celltype.l2_revised.rds"
+    liver: "Integrated/06_rds_outputs/normal_liver_celltype.l2_revised.rds"
+
+# The existing object that each step's output corresponds to (used by --from-legacy, which
+# starts a step from the existing input objects, and by tools/verify_upstream_lineage.R).
+legacy_objects:
+  import:     {KOKOM1: "Liver_KOKOM1/Seurat/06_rds_outputs/nano_obj_KOKOM1_harmony_integrated.Rds",
+               WTKOM1: "Liver_WTKOM1/Seurat/06_rds_outputs/nano_obj_WTKOM1_harmony_integrated.Rds"}
+  fastreseg:  {KOKOM1: "Liver_KOKOM1/FastReseg/seuratObject_FastReseg.Rds",
+               WTKOM1: "Liver_WTKOM1/FastReseg/seuratObject_FastReseg.Rds"}
+  integrated: "Integrated/06_rds_outputs/post_fastreseg_revised.rds"            # reconstructed (no script saves it)
+  tumor_compartment: "Integrated/06_rds_outputs/colon_cancer_revised.rds"       # reconstructed
+  liver_compartment: "Integrated/06_rds_outputs/normal_liver_revised.rds"       # reconstructed
+  integrated_final: "Integrated/06_rds_outputs/post_fastreseg_integrated_final_revised.rds"
+  cancer_cell_object: "Integrated/06_rds_outputs/Tumor_filtered_09_16_25.rds"
+  tumor_object: "Integrated/06_rds_outputs/Tumor_integrated_filtered_09_16_25.rds"
+  analysis_object: "Integrated/06_rds_outputs/Full_dataset_for_figure_plotting.rds"
+  myeloid_subset: "Integrated/06_rds_outputs/Myeloid_subset.rds"                # reconstructed
+  myeloid_object: "Integrated/06_rds_outputs/Myeloid_cleaned.rds"
+
+# ---- step 01: label-transfer reference (provenance only) ------------------------
+reference:
+  max_cells_per_atlas_type: 3000          # liver atlas downsampled per cell type (no seed in the original)
+  atlas_types: ["B cells", "Endothelial cells", "cDC1s", "Fibroblasts", "Hepatocytes",
+                "Monocytes & Monocyte-derived cells", "cDC2s", "Cholangiocytes", "Neutrophils",
+                "NK cells", "Kupffer cells"]
+  mc38_drop: ["Unknown Macrophage"]
+  mc38_rename: {"Fibroblast": "Cancer-associated Fibroblasts", "Endothelial cells": "Cancer-associated Endothelials",
+                "Plac8+Monocyte": "Tumor-infiltrating Monocytes", "Pf4+ Macrophage": "M2 like Macrophages",
+                "H2-Ab1high Macrophage/M1 like": "M1 like Macrophages",
+                "Plac8+ H2-Ab1high Macrophage/M1 like": "M1 like Macrophages",
+                "DC": "Tumor-infiltrating DCs", "CD4T": "TIL.CD4", "CD8T": "TIL.CD8", "NK cells": "TIL.NK"}
+  dims: 50
+
+# ---- step 02: import of each slide, QC annotations, label transfer --------------
+import:
+  slides:
+    KOKOM1: {tissue_fovs: {"KOt-WTm": [1, 123], "KOt-KOm": [124, 213]}}
+    WTKOM1: {tissue_fovs: {"WTt-WTm": [1, 156], "WTt-KOm": [157, 331]}}
+  drop_assays: ["Liver_Met_062625_Normalization.RNA.1_1", "Liu_merged_062525_Normalization.RNA.1_1",
+                "Liver_Met_06_26_25_Normalization.RNA.1_1"]
+  drop_reductions: ["Liver_Met_06_26_25_UMAP.1_1", "Liver_Met_06_26_25_PCA.1_1",
+                    "Liu_merged_062525_UMAP.1_1", "Liu_merged_062525_PCA.1_1"]
+  drop_graphs: ["RNA_Liver_Met_06_26_25_Neighbor.network.expression.space.1_1_nn",
+                "RNA_Liver_Met_06_26_25_Neighbor.network.expression.space.1_1_snn",
+                "RNA_Liu_merged_062525_Neighbor.network.expression.space.1_1_nn",
+                "RNA_Liu_merged_062525_Neighbor.network.expression.space.1_1_snn"]
+  rename_reductions: ["AtoMx_pca", "AtoMx_umap"]           # the first two remaining reductions
+  rename_graphs: ["AtoMx_RNA_snn", "AtoMx_RNA_nn"]           # the first two remaining graphs
+  # Metadata columns of the AtoMx export are removed and renamed by position, as in the
+  # original scripts (same export layout for both slides).
+  drop_metadata_positions: [1, 2, 5, 6, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 94,
+                            96, 97, 98, 99, 100, 101, 102, 103, 104, 105,
+                            107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120]
+  rename_metadata: {positions: [1, 2, 79, 80],
+                    names: ["AtoMx_celltyping_clusters", "AtoMx_celltyping_poterior_probability",
+                            "AtoMx_RNA_res.1_clusters", "AtoMx_niche_assignments"]}
+  niche_levels: ["niche1", "niche2", "niche3", "niche4", "niche5", "niche6", "niche7", "niche8", "niche9", "niche10"]
+  npcs: 30
+  dims: 30
+  harmony_by: "tissue.id"
+  resolutions: [0.8, 1.0, 1.2, 1.4]
+  umap: {method: "uwot-learn", repulsion_strength: 5}
+  label_transfer:
+    reference_label: "celltype"
+    exclude_reference_types: ["CD4T", "H19+ CC", "cDC1s", "B cells"]
+    dims: 50
+
+# ---- step 03: FastReseg (one script per slide: the two slides needed different inputs) ----
+fastreseg:
+  label: "predicted.celltype.l1"         # cell typing used by FastReseg (from step 02)
+  pixel_size: 0.12028                    # um per pixel
+  zstep_size: 0.8                        # um per z step
+  percent_cores: 0.25
+  flag_model_trans_num_cutoff: 50
+  flag_cell_lrtest_cutoff: 3
+  svm_class_score_cutoff: -2
+  svm_args: {kernel: "radial", scale: false, gamma: 0.1}
+  molecular_distance_cutoff: 2.7
+  group_transcripts_method: "dbscan"
+  spatial_merge_check_method: "leidenCut"
+  cutoff_spatial_merge: 0.5
+  slides:
+    KOKOM1:
+      # standard workflow failed for this slide; the alternative suggested by Bruker support:
+      # separate preprocessing, then transcripts of SVM class 0 removed before the full pipeline
+      flag_fov_offset: ["stage_X", "stage_Y"]
+      full_fov_offset: ["stage_Y", "stage_X"]
+      preprocess_cellular_distance_cutoff: 20
+      filter_svm_class_0: true
+    WTKOM1:
+      flag_fov_offset: ["stage_Y", "stage_X"]
+      full_fov_offset: ["stage_Y", "stage_X"]
+      filter_svm_class_0: false
+      count_matrix_from_transcripts: true   # Updated_RNA rebuilt from the *_updated_transDF.csv files
+  # Seurat processing of the resegmented counts (assay Updated_RNA)
+  npcs: 30
+  dims: 30
+  harmony_by: "tissue.id"
+  resolutions: [0.4, 0.6, 0.8, 1.0]
+  umap: {method: "uwot-learn", repulsion_strength: 5}
+
+# ---- step 04: both slides merged and integrated --------------------------------
+integrate:
+  # The script kept only Updated_RNA; the analysis objects also hold the RNA assay (used by
+  # step 05 and by the submitted InSituCor run), so both are kept here (reconstructed).
+  keep_assays: ["RNA", "Updated_RNA"]
+  # Cell-name prefixes, in merge order. The script used wtko_/koko_ with WTKOM1 first; the
+  # existing objects have slide1_ (KOKOM1) and slide2_ (WTKOM1), KOKOM1 first (reconstructed).
+  cell_prefixes: {KOKOM1: "slide1", WTKOM1: "slide2"}
+  # Cells kept: at least this many resegmented counts (nCount_Updated_RNA). Not in the script;
+  # read from the objects: every one of the 55,121 cells missing from the integrated object has
+  # 5-49 counts, every cell kept has 50 or more (reconstructed).
+  min_count_updated_rna: 50
+  drop_metadata_positions: [32, 33, 34, 35, 36, 37, 38, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+                            51, 52, 53, 54, 55, 56, 57, 58, 74, 75, 76, 77]
+  sample_levels: ["WTt-WTm", "WTt-KOm", "KOt-WTm", "KOt-KOm"]
+  assay: "Updated_RNA"
+  npcs: 30
+  dims: 30
+  harmony_by: "tissue.id"
+  resolutions: [0.4, 0.6, 0.8, 1.0]
+  umap: {method: "uwot", repulsion_strength: 5}
+  liver_niches: ["niche5", "niche8"]      # AtoMx niches of normal liver; all other cells = tumor compartment
+
+# ---- step 05: cell-type annotation of the tumor and liver compartments ---------
+annotate:
+  common:
+    assay: "RNA"                          # SCT on the counts of the original segmentation, as in the scripts
+    npcs: 30
+    dims: 30
+    harmony_by: "tissue.id"
+    umap: {method: "uwot", repulsion_strength: 5}
+    subcluster_resolution: 0.6            # each cluster is subclustered; overrides refer to these subclusters
+    base_label: "updated_celltype"        # FastReseg's cell type (from the label transfer), kept unless overridden
+    l2_text_replace: {"cells": "Cells", "DCs": "Dendritic Cells"}
+    l1_from_l2: {"CD8T": "T NK Cells", "High Cycling": "Colon Cancer Cells", "Hypoxia CC": "Colon Cancer Cells",
+                 "IFN response CC": "Colon Cancer Cells", "Low Cycling": "Colon Cancer Cells",
+                 "Ogn+DcnhighCD34high CC": "Colon Cancer Cells", "M1 like Macrophages": "Macrophages",
+                 "M2 like Macrophages": "Macrophages", "NK Cells": "T NK Cells"}
+    # columns of the label tables (rows = cells), in this order
+    label_columns: ["cell_id", "slide_ID_numeric", "celltype.l1", "celltype.l2", "Area_N_T", "Sub_Cluter"]
+  tumor:
+    cluster_column: "Tumor_Cluster"
+    resolutions: [0.8]
+    cluster_resolution: 0.8
+    cluster_merges: [{"21": "5", "22": "1", "24": "5", "25": "4", "26": "12", "27": "3"}, {"23": "21"}]
+    subcluster_resolutions: [0.6]
+    interface_clusters: ["17"]            # Area_N_T: these clusters = "Tumor-Liver Interface", the rest "Tumor"
+    area_default: "Tumor"
+    subcluster_prefix: "T."
+    label_fixes: {}                       # applied after the text replacements, before celltype.l1
+    l2_final_rename: {"CD8T": "T Cells"}  # applied after celltype.l1
+    # cluster -> {subcluster (resolution 0.6) -> label}
+    overrides:
+      "2":  {"11": "Kupffer Cells"}
+      "3":  {"5": "DCs", "7": "DCs", "11": "B Cells"}
+      "9":  {"8": "Kupffer Cells", "9": "B Cells"}
+      "13": {"0": "CD8T", "1": "NK cells", "2": "NK cells", "4": "NK cells", "5": "NK cells", "6": "CD8T",
+             "9": "CD8T", "12": "CD8T", "14": "CD8T"}
+      "16": {"2": "Neutrophils", "5": "Neutrophils", "6": "Neutrophils", "10": "Neutrophils",
+             "11": "Neutrophils", "12": "Neutrophils"}
+      "19": {"12": "Erythrocytes"}
+  liver:
+    cluster_column: "Normal_Cluster"
+    resolutions: [0.4, 0.6, 0.8]
+    cluster_resolution: 0.8
+    cluster_merges: []
+    subcluster_resolutions: [0.2, 0.4, 0.6]
+    interface_clusters: ["9", "11", "17", "21"]
+    area_default: "Liver"
+    subcluster_prefix: "N."
+    # Not in the liver script: made by hand before the label table was saved (reconstructed from
+    # the table: 817 cells "Kuffer Cells" -> "Kupffer Cells", 1,166 cells "CD8T" -> "T Cells").
+    label_fixes: {"Kuffer Cells": "Kupffer Cells"}
+    l2_final_rename: {"CD8T": "T Cells"}
+    overrides:
+      "1":  {"0": "Kupffer Cells", "1": "Kupffer Cells", "2": "Kupffer Cells", "3": "Kupffer Cells",
+             "4": "Kupffer Cells", "5": "Kupffer Cells", "7": "Kupffer Cells", "8": "Kupffer Cells",
+             "9": "Kupffer Cells", "10": "Kupffer Cells"}
+      "2":  {"0": "Hepatocytes", "1": "Hepatocytes", "2": "Hepatocytes", "3": "Hepatocytes", "4": "Hepatocytes",
+             "5": "Hepatocytes", "6": "Hepatocytes", "7": "Hepatocytes", "8": "Hepatocytes", "9": "Hepatocytes"}
+      "5":  {"0": "Hepatocytes", "2": "Hepatocytes", "3": "Hepatocytes", "5": "Hepatocytes", "6": "Hepatocytes",
+             "7": "Hepatocytes", "8": "Hepatocytes", "9": "Hepatocytes", "10": "Hepatocytes", "11": "Hepatocytes",
+             "12": "Hepatocytes", "13": "Hepatocytes", "14": "Hepatocytes"}
+      # "Kuffer Cells" (sic) as written in the original script; see docs/UPSTREAM.md
+      "6":  {"0": "Fibroblasts", "1": "Fibroblasts", "2": "Fibroblasts", "3": "Fibroblasts", "4": "Fibroblasts",
+             "5": "Endothelial cells", "6": "Fibroblasts", "7": "Fibroblasts", "8": "Kuffer Cells"}
+      "7":  {"0": "Fibroblasts", "1": "Fibroblasts", "2": "Fibroblasts", "3": "Fibroblasts", "4": "Fibroblasts",
+             "5": "Fibroblasts", "6": "Kuffer Cells", "8": "Fibroblasts", "9": "Fibroblasts"}
+      "10": {"0": "Hepatocytes", "1": "Hepatocytes", "2": "Hepatocytes", "4": "Hepatocytes", "5": "Hepatocytes",
+             "6": "Hepatocytes", "7": "Hepatocytes", "8": "Hepatocytes"}
+      "12": {"0": "B Cells", "1": "B Cells", "2": "B Cells", "3": "B Cells", "4": "B Cells", "5": "B Cells",
+             "6": "Plasma Cells", "7": "B Cells", "8": "Plasma Cells", "9": "Plasma Cells", "10": "B Cells"}
+      "13": {"0": "Erythrocytes", "1": "Erythrocytes", "2": "Erythrocytes", "3": "Erythrocytes",
+             "4": "Erythrocytes", "5": "Erythrocytes"}
+      "15": {"1": "Neutrophils", "2": "Neutrophils", "3": "Neutrophils"}
+
+# ---- step 06: labels joined, niches named, QC filter; tumor and analysis objects ----
+finalize:
+  cluster_resolution: 0.6
+  cluster_merges: {"21": "0", "22": "0", "23": "1", "24": "0"}
+  celltype_l2_levels: ["High Cycling", "Ogn+DcnhighCD34high CC", "Low Cycling", "IFN response CC", "Hypoxia CC",
+                       "Fibroblasts", "Endothelial Cells", "Hepatocytes", "Cholangiocytes", "M1 like Macrophages",
+                       "M2 like Macrophages", "Kupffer Cells", "Monocytes", "Dendritic Cells", "Neutrophils",
+                       "T Cells", "NK Cells", "B Cells", "Erythrocytes", "Plasma Cells"]
+  celltype_l1_levels: ["Colon Cancer Cells", "Fibroblasts", "Endothelial Cells", "Hepatocytes", "Cholangiocytes",
+                       "Macrophages", "Kupffer Cells", "Monocytes", "Dendritic Cells", "Neutrophils", "T NK Cells",
+                       "B Cells", "Erythrocytes", "Plasma Cells"]
+  niche_map: {"niche1": "T7", "niche2": "T6", "niche3": "T5", "niche4": "T8", "niche5": "L1",
+              "niche6": "T3", "niche7": "T4", "niche8": "L2", "niche9": "T1", "niche10": "T2"}
+  niche_levels: ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "L1", "L2"]
+  qc_column: "qcCellsPassed"              # cells kept: TRUE
+  cancer_subtypes: ["High Cycling", "Ogn+DcnhighCD34high CC", "Low Cycling", "IFN response CC", "Hypoxia CC"]
+  tumor_object:
+    areas: ["Tumor", "Tumor-Liver Interface"]
+    drop_niches: ["L1", "L2"]
+    # a cell is kept when its cell type falls in one of the clusters (ClusterID) listed for it
+    celltype_clusters:
+      "High Cycling": ["0", "14"]
+      "Ogn+DcnhighCD34high CC": ["1", "14"]
+      "Low Cycling": ["0", "1", "14"]
+      "IFN response CC": ["7"]
+      "Hypoxia CC": ["2"]
+      "Fibroblasts": ["6", "12"]
+      "Endothelial Cells": ["12", "15"]
+      "Hepatocytes": ["8", "10", "20"]
+      "Cholangiocytes": ["10", "18"]
+      "M1 like Macrophages": ["3"]
+      "M2 like Macrophages": ["4"]
+      "Kupffer Cells": ["16"]
+      "Monocytes": ["5"]
+      "Dendritic Cells": ["3"]
+      "Neutrophils": ["13"]
+      "T Cells": ["11"]
+      "NK Cells": ["11"]
+      "B Cells": ["16"]
+    drop_celltypes: ["B Cells"]
+  # Tumor_filtered_09_16_25.rds: the cancer cells of the main tumor clusters (not used by the figures)
+  cancer_cell_object:
+    celltype_l1: "Colon Cancer Cells"
+    clusters: ["0", "1", "2", "7", "9"]
+  # The analysis object = the final integrated object with celltype.l3 added (the five
+  # cancer-cell types of celltype.l2 joined as "Colon Cancer Cells") and these metadata
+  # columns removed (reconstructed from the objects; no saved script does either).
+  analysis_object:
+    l3_join: "Colon Cancer Cells"
+    drop_columns: ["AtoMx_celltyping_clusters", "AtoMx_celltyping_poterior_probability", "cell_id", "assay_type",
+                   "version", "Run_Tissue_name", "Panel", "cellSegmentationSetId", "cellSegmentationSetName",
+                   "unassignedTranscripts", "errorCtEstimate", "percOfDataFromError", "qcFlagsCellCounts",
+                   "qcFlagsCellPropNeg", "qcFlagsCellComplex", "qcFlagsCellArea", "qcCellsFlagged", "qcCellsPassed",
+                   "nCell", "nCount", "nCountPerCell", "nFeaturePerCell", "qcFlagsFOV", "AtoMx_RNA_res.1_clusters",
+                   "AtoMx_niche_assignments", "tissue.id", "nCount_SCT", "nFeature_SCT", "SCT_snn_res.0.8",
+                   "SCT_snn_res.1", "SCT_snn_res.1.2", "SCT_snn_res.1.4", "seurat_clusters", "updated_cellID",
+                   "updated_celltype", "FastReseg_x", "FastReseg_y", "FastReseg_z", "reSeg_action",
+                   "SCT_snn_res.0.4", "SCT_snn_res.0.6"]
+
+# ---- step 06c: myeloid object (Fig. 5) -----------------------------------------
+myeloid:
+  celltypes: ["Monocytes", "M1 like Macrophages", "M2 like Macrophages"]   # subset of the analysis object (reconstructed; confirmed by the verification)
+  assay: "Updated_RNA"
+  npcs: 30
+  dims: 30
+  harmony_by: "SampleID"
+  resolutions: [0.4, 0.6, 0.8, 1.0]
+  umap: {method: "uwot", repulsion_strength: 5}
+  keep_clusters_column: "SCT_snn_res.0.4"
+  keep_clusters: ["0", "1", "2", "4", "6", "8", "11"]                       # clusters judged bona fide myeloid
+  clean_resolutions: [0.1, 0.2, 0.3]
+  clean_umap: {method: "uwot", repulsion_strength: 2}
+  slingshot: {group_by: "celltype.l2", reduction: "harmony_umap", start: "Monocytes"}
