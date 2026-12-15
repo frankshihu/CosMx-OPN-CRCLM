@@ -11,28 +11,29 @@
 #
 # Tables come from:
 #   scripts/07_descriptive.R        Fig. 2C-E, 3A-E, 4A, 4F, 6A-B, 7A-B, S2A-B
-#   run_expression_and_images.sh    Fig. 4E, 6E, 6J, 6O, 7C, 7D, 7F, S1B-C, S9A and the images
+#   run_expression_and_images.sh    Fig. 4E, 4O, 6E, 6J, 6O, 7C, 7D, 7F, S1B-C, S7A and the images
 #                                   of single fields of view (3F, 4G-J, 6C, 6M, 7H-J, S2C)
-#   scripts/10_cellchat.R           Fig. 4B, 4C, 4D, 7E, S4A-B, S5, S6
+#   scripts/10_cellchat.R           Fig. 4B, 4C, 4D, 7E, S3A-B, S4, S5
 #   run_fig5_efg.sh                 Fig. 5E-G   (scripts/13_myeloid_trajectory.R: 5B-D)
 #   run_pooled_colocalization.sh    Fig. 6D, 7G
 #   run_fig7k_insitucor.sh          Fig. 7K, S10
-#   run_figS3_stellate.sh           Supplementary Fig. S3
+#   run_figS6_stellate.sh           Supplementary Fig. S6
 #
 # Usage:
 #   bash run_r1_panels.sh                 all figures, then the collection
 #   bash run_r1_panels.sh fig7 collect    only the named steps
 # Steps (each runs the figure script of that name with its manuscript panels):
-#   fig2 fig3 fig4 fig5 fig6 fig7 figS1 figS2 figS3 figS4 figS7 figS8
+#   fig2 fig3 fig4 fig5 fig6 fig7 figS1 figS2
+#   figS3     figures/figS3_S5.R (Supplementary Figs. 3, 4 and 5: CellChat)
+#   figS6 figS7 figS10
 #   collect   copies of the panels in results/figures/R1_panels/ (PDF, SVG, PNG,
-#             TIFF), named by the panel of the final figures (Figure_R1_1206_2026):
-#             Fig2C ... FigS10. The script that draws a panel may still carry an
-#             earlier number (figS4.R draws S4A-B, S5 and S6; figS7.R draws S9A;
-#             figS8.R draws S10); docs/figure_panel_inventory.csv gives the full
-#             mapping. A list of what was collected is
+#             TIFF), named by the panel of the final figures (manuscript and
+#             supplement of 11 and 9 Dec 2026): Fig2C ... FigS10.
+#             docs/figure_panel_inventory.csv lists every panel and the script
+#             that draws it. A list of what was collected is
 #             printed. Files with the same name in that folder are replaced.
 #             Panels whose tables come from run_expression_and_images.sh (Fig.
-#             4E, 6E, 6J, 6O, 7C, 7D, 7F, S1B, S1C, S9A and the images of single
+#             4E, 4O, 6E, 6J, 6O, 7C, 7D, 7F, S1B, S1C, S7A and the images of single
 #             fields of view) and Fig. 5A-D are collected when they have been
 #             drawn, and listed as "not drawn yet" otherwise: run
 #             run_expression_and_images.sh first. A figure script skips a panel
@@ -45,7 +46,7 @@
 
 set -u
 cd "$(dirname "$0")"
-all_steps=(fig2 fig3 fig4 fig5 fig6 fig7 figS1 figS2 figS3 figS4 figS7 figS8 collect)
+all_steps=(fig2 fig3 fig4 fig5 fig6 fig7 figS1 figS2 figS3 figS6 figS7 figS10 collect)
 . tools/run_common.sh
 parse_steps "$@"
 pick_r "data.table yaml ggplot2 patchwork gtable scales pheatmap RColorBrewer"
@@ -59,10 +60,10 @@ want fig6  && run fig6  figures/fig6.R
 want fig7  && run fig7  figures/fig7.R
 want figS1 && run figS1 figures/figS1.R
 want figS2 && run figS2 figures/figS2.R
-want figS3 && run figS3 figures/figS_stellate_compact.R
-want figS4 && run figS4 figures/figS4.R
+want figS3 && run figS3 figures/figS3_S5.R
+want figS6 && run figS6 figures/figS6.R
 want figS7 && run figS7 figures/figS7.R
-want figS8 && run figS8 figures/figS8.R
+want figS10 && run figS10 figures/figS10.R
 
 if want collect; then
   out="$res/figures/R1_panels"
@@ -77,6 +78,7 @@ if want collect; then
       if [ -f "$res/figures/$src.$ext" ]; then cp -p "$res/figures/$src.$ext" "$out/$dst.$ext" && found=1; fi
     done
     dir="${src%%/*}"; step="fig${dir#Fig}"                       # the step that draws this panel: Fig2 -> fig2, FigS1 -> figS1
+    case "$dir" in FigS4|FigS5) step=figS3 ;; esac               # figures/figS3_S5.R draws Supplementary Figs. 3-5
     if [ "$found" -eq 1 ]; then n=$((n + 1)); printf '  %-14s <- %s\n' "$dst" "$src" | tee -a "$log"
     elif [ "$opt" = opt ]; then later="$later $dst"
     elif ! want "$step"; then other="$other $dst"
@@ -108,6 +110,7 @@ Fig4/Fig4G|Fig4G|opt
 Fig4/Fig4H|Fig4H|opt
 Fig4/Fig4I|Fig4I|opt
 Fig4/Fig4J|Fig4J|opt
+Fig4/Fig4O|Fig4O|opt
 Fig5/Fig5A|Fig5A|opt
 Fig5/Fig5B|Fig5B|opt
 Fig5/Fig5C|Fig5C|opt
@@ -149,24 +152,24 @@ FigS2/FigS2C_T5|FigS2C_T5|opt
 FigS2/FigS2C_T6|FigS2C_T6|opt
 FigS2/FigS2C_T7|FigS2C_T7|opt
 FigS2/FigS2C_T8|FigS2C_T8|opt
-FigS3/FigS3|FigS3|
 FigS3/FigS3A|FigS3A|
 FigS3/FigS3B|FigS3B|
-FigS3/FigS3C|FigS3C|
-FigS3/FigS3D|FigS3D|
-FigS4/FigS4A|FigS4A|
-FigS4/FigS4B|FigS4B|
-FigS4/FigS4C|FigS5|
-FigS4/FigS4D|FigS6|
-FigS7/FigS7A|FigS9A|opt
-FigS8/FigS8A_R1|FigS10|
+FigS4/FigS4|FigS4|
+FigS5/FigS5|FigS5|
+FigS6/FigS6|FigS6|
+FigS6/FigS6A|FigS6A|
+FigS6/FigS6B|FigS6B|
+FigS6/FigS6C|FigS6C|
+FigS6/FigS6D|FigS6D|
+FigS7/FigS7A|FigS7A|opt
+FigS10/FigS10|FigS10|
 LIST
   note=""
   if [ "$failed" -ne 0 ]; then
     note="; a figure step FAILED, so its panels here are from an earlier run"
     echo "  NOTE: a figure step failed in this run; its panels in the collection are from an earlier run." | tee -a "$log"
   fi
-  [ -n "$later" ] && echo "  not drawn yet - their tables come from bash run_expression_and_images.sh (Fig. 4E, 6E, 6J, 6O, 7C, 7D, 7F, S1B, S1C, S9A and all images) or scripts/13_myeloid_trajectory.R (Fig. 5B-D):$later" | tee -a "$log"
+  [ -n "$later" ] && echo "  not drawn yet - their tables come from bash run_expression_and_images.sh (Fig. 4E, 4O, 6E, 6J, 6O, 7C, 7D, 7F, S1B, S1C, S7A and all images) or scripts/13_myeloid_trajectory.R (Fig. 5B-D):$later" | tee -a "$log"
   [ -n "$other" ] && echo "  not there, and their figure step was not asked for in this run:$other" | tee -a "$log"
   if [ -n "$missing" ]; then
     echo "  not found:$missing" | tee -a "$log"

@@ -61,4 +61,4 @@ p <- ggplot(support, aes(manuscript_niche, focal_fraction, colour = manuscript_n
 save_panel(p, "FigS_cellchat_mouse", "FigS_cellchat_mouse", 163, 114, root = root, paths = paths)
 save_source_data(support[order(manuscript_niche, BioRep_ID)], "FigS_cellchat_mouse", "FigS_cellchat_mouse_points")
 save_source_data(recur[, !"label"], "FigS_cellchat_mouse", "FigS_cellchat_mouse_recurrence")
-message("Supplementary Fig. 10 written")
+message("Figure written (mouse level; not in the manuscript)")

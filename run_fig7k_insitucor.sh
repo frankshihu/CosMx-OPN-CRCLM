@@ -26,8 +26,8 @@
 #           that already exists is not computed again, so an interrupted run
 #           can simply be started again.
 #   tables  scripts/12_insitucor.R allcells_tables
-#   fig     figures/fig7.R K K_within_slide K_compare  and  figures/figS8.R
-#           (K and S8A = the manuscript panels, from the run named in
+#   fig     figures/fig7.R K K_within_slide K_compare  and  figures/figS10.R
+#           (K and S10 = the manuscript panels, from the run named in
 #           config/params.yml insitucor$allcells$manuscript_version)
 #   check   tests/equivalence/test-stage12-allcells.R: the neighbour graph, the
 #           result objects, the tables and panel data, and the numbers for the
@@ -35,7 +35,7 @@
 # Results: results/12_insitucor/allcells/ (objects; tables/ = CSV tables and
 # allcells_checks.csv), results/figures/Fig7/ (Fig7K_R1 = the manuscript panel;
 # Fig7K_compare = the four versions side by side; Fig7K_within_slide_<version>
-# = single panels) and results/figures/FigS8/FigS8A_R1 (PDF, SVG, PNG, TIFF).
+# = single panels) and results/figures/FigS10/FigS10 (PDF, SVG, PNG, TIFF).
 # A log and a status table are written to results/logs/. Exit status 1 if a
 # step fails. Nothing of the submitted result is changed: the file Fig7K_submitted
 # (figures/fig7.R K_submitted) still shows the submitted run.
@@ -65,8 +65,8 @@ if want tables; then
 fi
 if want fig; then
   run fig figures/fig7.R K K_within_slide K_compare
-  run fig figures/figS8.R
-  echo "Figure files:"; ls -1 "$res/figures/Fig7"/Fig7K_R1.pdf "$res/figures/FigS8"/FigS8A_R1.pdf "$res/figures/Fig7"/Fig7K_compare.pdf "$res/figures/Fig7"/Fig7K_within_slide_*.pdf 2>/dev/null | sed 's/^/  /'
+  run fig figures/figS10.R
+  echo "Figure files:"; ls -1 "$res/figures/Fig7"/Fig7K_R1.pdf "$res/figures/FigS10"/FigS10.pdf "$res/figures/Fig7"/Fig7K_compare.pdf "$res/figures/Fig7"/Fig7K_within_slide_*.pdf 2>/dev/null | sed 's/^/  /'
 fi
 want check && run check tests/equivalence/test-stage12-allcells.R
 finish

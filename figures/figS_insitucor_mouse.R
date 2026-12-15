@@ -86,4 +86,4 @@ combined <- wrap_elements(full = row1) / wrap_elements(full = row2) + plot_layou
 save_panel(combined, fig, "FigS_insitucor_mouse", 183, 152, root = root, paths = paths)
 save_source_data(coh, fig, "FigS_insitucor_mouse_a"); save_source_data(prof, fig, "FigS_insitucor_mouse_b")
 save_source_data(prim, fig, "FigS_insitucor_mouse_c"); save_source_data(niche, fig, "FigS_insitucor_mouse_d")
-message("Supplementary Fig. 12 written")
+message("Figure written (mouse level; not in the manuscript)")

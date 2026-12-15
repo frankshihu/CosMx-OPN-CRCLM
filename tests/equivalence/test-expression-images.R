@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Checks of the tables behind the dot plots, bars and violins (stage 07
-# `expression`), of the pathway centrality (stage 10 `centrality`) and of the
+# `expression` and `signature`), of the pathway centrality (stage 10 `centrality`) and of the
 # images of single fields of view (stage 14).
 #
 #   1. Expression tables: one table per set of config/params.yml with the
@@ -18,6 +18,8 @@
 #   5. Images: every panel of config/fov_images.csv was drawn; the cells in
 #      the piece cut out of the slide image are the cells of the field named
 #      there; the share of the named niche in the field is reported.
+#   6. Signature score (Fig. 4O): every gene of the set was found, one score per
+#      cell of the cancer-cell object, and the tests recomputed from the scores.
 # A part whose tables do not exist is reported as SKIPPED.
 #
 # Run after: bash run_expression_and_images.sh
@@ -134,7 +136,7 @@ if (!all(file.exists(c(fc, fr)))) {
         all(rel$ok) && all(ce[, uniqueN(role), by = .(manuscript_niche, pathway)]$V1 == 4L),
         paste(sort(unique(ce$role)), collapse = ", "))
   fd <- params$figures$descriptive
-  for (p in list(c(fd$fig4A_niche, fd$fig4_pathway, "Fig. 4F"), c(params$figures$colocalization$fig7G_niche, fd$fig7_pathway, "Fig. 7E"))) {
+  for (p in list(c(fd$fig4A_niche, fd$fig4_pathway, "Fig. 4E"), c(params$figures$colocalization$fig7G_niche, fd$fig7_pathway, "Fig. 7E"))) {
     top <- ce[manuscript_niche == p[1] & pathway == p[2] & role %chin% c("Sender", "Receiver")][order(-value), .SD[1], by = role]
     check(g, sprintf("%s: the %s network of niche %s is in the table", p[3], p[2], p[1]), nrow(top) == 2L,
           if (nrow(top)) paste(sprintf("largest %s: %s", tolower(top$role), top$celltype), collapse = "; ") else "")
@@ -175,6 +177,33 @@ if (!file.exists(fd_)) {
                 if (nrow(low)) paste(sprintf("%s (%s FOV %d, %.0f%%)", low$panel, low$sample, low$fov, 100 * low$share_of_requested_niche), collapse = ", ") else "none"))
   check(g, "fields still to be confirmed by the authors against the published panels (for information)", TRUE,
         sprintf("%d of %d panels are marked TO CONFIRM in config/fov_images.csv", sum(grepl("TO CONFIRM", m$fov_source)), nrow(m)))
+}
+
+# ---- 6. signature score (Fig. 4O) -----------------------------------------------------------
+g <- "6 signature"
+sg <- params$descriptive$signature
+sman_f <- res("07_descriptive", "signature", "signature_sets_manifest.csv")
+if (!file.exists(sman_f)) {
+  check(g, "signature tables exist", NA, "run: Rscript scripts/07_descriptive.R signature")
+} else {
+  sman <- fread(sman_f)
+  check(g, "one score per set of config/params.yml", setequal(sman$set, names(sg$sets)), paste(sman$set, collapse = ", "))
+  for (id in intersect(names(sg$sets), sman$set)) {
+    req <- unlist(sg$sets[[id]]$genes); used <- strsplit(sman[set == id, genes_used], ";")[[1]]
+    check(g, sprintf("%s: all genes of the set are in the panel", id), setequal(req, used),
+          sprintf("%d of %d genes used", length(used), length(req)))
+    sc <- fread(cmd = paste("gzip -dc", shQuote(res("07_descriptive", "signature", paste0(id, "_cells.csv.gz")))))
+    check(g, sprintf("%s: one finite score per cell, cells unique", id),
+          nrow(sc) == sman[set == id, n_cells] && !anyDuplicated(sc$cell_key) && all(is.finite(sc$score)),
+          sprintf("%s cells", big(nrow(sc))))
+    tt <- fread(res("07_descriptive", "signature", paste0(id, "_tests.csv")))
+    re <- signature_tests(sc$score, sc[[sg$group_by]], sg$reference, unlist(params$study$conditions))
+    # (the scores in the CSV file are rounded to 15 digits, which can create ties: P agrees to 0.1%)
+    check(g, sprintf("%s: tests recomputed from the scores agree (n, medians, P, labels)", id),
+          isTRUE(all.equal(tt$n_cells, re$n_cells)) && isTRUE(all.equal(tt$median, re$median)) &&
+            isTRUE(all.equal(tt$p_value, re$p_value, tolerance = 1e-3)) && identical(fifelse(is.na(tt$label), "", as.character(tt$label)), re$label),
+          paste(sprintf("%s %s", re$group, ifelse(nzchar(re$label), re$label, "ref")), collapse = "; "))
+  }
 }
 
 out <- rbindlist(checks)

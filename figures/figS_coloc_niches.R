@@ -40,4 +40,4 @@ args <- toupper(sub("^(Fig)?S7", "", commandArgs(trailingOnly = TRUE), ignore.ca
 args <- args[nzchar(args)]; args[args %in% c("D", "CD")] <- "C"
 todo <- if (length(args)) unique(args) else names(panels)
 if (length(bad <- setdiff(todo, names(panels)))) stop("Panel(s) not implemented: ", paste(bad, collapse = ", "))
-for (k in todo) { panels[[k]](); message("Supplementary Fig. 7 panel ", k, " written") }
+for (k in todo) { panels[[k]](); message("Panel ", k, " written (mouse level; not in the manuscript)") }

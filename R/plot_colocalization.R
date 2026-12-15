@@ -289,7 +289,7 @@ condition_pair_panel <- function(mouse, targets, cond_levels, cond_colours) {
     theme_coloc() + ggplot2::theme(legend.position = "none", axis.text.x = ggplot2::element_text(angle = 35, hjust = 1))
 }
 
-#' S7D: 2 x 2 factorial coefficients (95% CI, BH q across the five pairs per term).
+#' Mouse-level figure (not in the manuscript), panel D: 2 x 2 factorial coefficients (95% CI, BH q across the five pairs per term).
 condition_coef_panel <- function(coefs, targets, term_labels) {
   d <- merge(data.table::copy(coefs)[term %chin% names(term_labels)], targets, by.x = "pair_id", by.y = "target_pair")
   d[, `:=`(term = factor(unname(term_labels[term]), levels = rev(unname(term_labels))),

@@ -152,14 +152,14 @@ if (!file.exists(f)) check(g, "Fig. 7K of the manuscript: source data = the tabl
   check(g, "Fig. 7K of the manuscript: source data = the table of the chosen run", nrow(a) == nrow(b) && nrow(a) > 0 && near(a$attribution, b$attribution, 1e-10),
         sprintf("run `%s`, module %s: %d cell types x %d genes", mv, unique(b$module), uniqueN(b$celltype), uniqueN(b$gene)))
 }
-f <- results_path("figures", "FigS8", "FigS8A_R1_source_data.csv", root = root, paths = paths)
-if (!file.exists(f)) check(g, "Fig. S8A of the manuscript: source data = involvement of the chosen run", NA, "panel not drawn yet: Rscript figures/figS8.R") else {
+f <- results_path("figures", "FigS10", "FigS10_source_data.csv", root = root, paths = paths)
+if (!file.exists(f)) check(g, "Supplementary Fig. 10: source data = involvement of the chosen run", NA, "panel not drawn yet: Rscript figures/figS10.R") else {
   a <- fread(f); inv <- as.matrix(obj[[mv]]$celltypeinvolvement)
   sizes <- table(as.character(obj[[mv]]$modules$module))
-  check(g, "Fig. S8A of the manuscript: source data = involvement of the chosen run", nrow(a) == length(inv) &&
+  check(g, "Supplementary Fig. 10: source data = involvement of the chosen run", nrow(a) == length(inv) &&
           near(a$involvement, inv[cbind(match(a$module, rownames(inv)), match(a$celltype, colnames(inv)))], 1e-10) &&
-          all(a$n_genes == as.integer(sizes[a$module])) && all(a$drawn == (a$n_genes >= params$figures$insitucor$figS8A$min_genes)),
-        sprintf("%d modules, %d drawn (at least %d genes)", uniqueN(a$module), uniqueN(a[drawn == TRUE, module]), params$figures$insitucor$figS8A$min_genes))
+          all(a$n_genes == as.integer(sizes[a$module])) && all(a$drawn == (a$n_genes >= params$figures$insitucor$figS10$min_genes)),
+        sprintf("%d modules, %d drawn (at least %d genes)", uniqueN(a$module), uniqueN(a[drawn == TRUE, module]), params$figures$insitucor$figS10$min_genes))
 }
 
 # --- 4. information for the choice of version ------------------------------

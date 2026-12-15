@@ -25,4 +25,4 @@ s <- (p_a / p_b) + plot_layout(heights = c(1.12, 1)) + plot_annotation(tag_level
 save_panel(s, "FigS_niche_prevalence_mouse", "FigS_niche_prevalence_mouse", 183, 205, root = root, paths = paths)
 save_source_data(prev, "FigS_niche_prevalence_mouse", "FigS_niche_prevalence_mouse_a")
 save_source_data(pts[estimable == TRUE], "FigS_niche_prevalence_mouse", "FigS_niche_prevalence_mouse_b_points"); save_source_data(tests, "FigS_niche_prevalence_mouse", "FigS_niche_prevalence_mouse_b_tests")
-message("Supplementary Fig. 9 written")
+message("Figure written (mouse level; not in the manuscript)")

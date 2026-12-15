@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run and check Supplementary Fig. S3 (hepatic stellate cells and CAFs as a
+# Run and check Supplementary Fig. 6 (hepatic stellate cells and CAFs as a
 # source of Spp1; Reviewer 2, comment 2) with all cells of a group taken
 # together and no mouse assignment (authors' decision of 4 Dec 2026).
 #
@@ -9,20 +9,20 @@
 # (reads the analysis object; not repeated here).
 #
 # Usage:
-#   bash run_figS3_stellate.sh              all steps, in this order
-#   bash run_figS3_stellate.sh check fig    only the named steps
+#   bash run_figS6_stellate.sh              all steps, in this order
+#   bash run_figS6_stellate.sh check fig    only the named steps
 # Steps:
 #   unit    unit tests of the function library (tests/testthat.R; left out if
 #           the testthat package is not installed)
 #   stage   scripts/16_stellate_cells.R pooled        (under a minute)
 #   check   tests/equivalence/test-stage16-pooled.R: recomputation of the tables,
 #           agreement with the reference run, the reading of the figure
-#   fig     figures/figS_stellate_compact.R           (the all-cells version)
-# Results: results/16_stellate_cells/pooled/ and results/figures/FigS3/
-# (FigS3 = whole figure; FigS3A ... FigS3D = single panels; PDF, SVG, PNG,
+#   fig     figures/figS6.R                           (the all-cells version)
+# Results: results/16_stellate_cells/pooled/ and results/figures/FigS6/
+# (FigS6 = whole figure; FigS6A ... FigS6D = single panels; PDF, SVG, PNG,
 # TIFF). A log and a status table are written to results/logs/. Exit status 1
 # if a step fails. The mouse-level version of the figure is drawn by
-# `Rscript figures/figS_stellate_compact.R mouse` (run_design.sh).
+# `Rscript figures/figS6.R mouse` (run_design.sh).
 
 set -u
 cd "$(dirname "$0")"
@@ -30,7 +30,7 @@ all_steps=(unit stage check fig)
 . tools/run_common.sh
 parse_steps "$@"
 pick_r "data.table yaml dbscan ggplot2 patchwork scales"
-start_log run_figS3_stellate
+start_log run_figS6_stellate
 
 cells="$res/16_stellate_cells/00_input/cells_markers_updated_rna.csv.gz"
 if [ ! -f "$cells" ]; then
@@ -43,7 +43,7 @@ if want stage; then
 fi
 want check && run check tests/equivalence/test-stage16-pooled.R
 if want fig; then
-  run fig figures/figS_stellate_compact.R
+  run fig figures/figS6.R
   fig_name="$("$R" -e 'source("R/config.R"); cat(read_params(getwd())$figures$stellate$compact$figure_name)' 2>/dev/null | tail -n 1)"
   echo "Figure files:"; ls -1 "$res/figures/$fig_name"/*.pdf 2>/dev/null | sed 's/^/  /'
 fi

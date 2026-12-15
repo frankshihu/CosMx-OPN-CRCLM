@@ -81,3 +81,18 @@ test_that("niche_identity compares each mouse with the other mice only", {
   expect_equal(ni$summary[NicheID == "T3", n_mice], 3L)
   expect_false("T4" %in% ni$summary$NicheID)
 })
+
+test_that("signature_tests: Wilcoxon of each group against the reference, ggpubr labels", {
+  set.seed(4)
+  g <- rep(c("WTt-WTm", "WTt-KOm", "KOt-WTm", "KOt-KOm"), each = 300)
+  x <- rnorm(1200) + ifelse(g == "KOt-KOm", -0.5, 0) + ifelse(g == "WTt-KOm", -0.01, 0)
+  r <- signature_tests(x, g, "WTt-WTm", c("WTt-WTm", "WTt-KOm", "KOt-WTm", "KOt-KOm"))
+  expect_equal(r$group, c("WTt-WTm", "WTt-KOm", "KOt-WTm", "KOt-KOm"))
+  expect_true(is.na(r[group == "WTt-WTm", p_value]) && r[group == "WTt-WTm", label] == "")
+  p <- wilcox.test(x[g == "KOt-KOm"], x[g == "WTt-WTm"], exact = FALSE)$p.value
+  expect_equal(r[group == "KOt-KOm", p_value], p)
+  expect_equal(r[group == "KOt-KOm", label], "****")
+  expect_equal(r[group == "KOt-KOm", median_difference], median(x[g == "KOt-KOm"]) - median(x[g == "WTt-WTm"]))
+  expect_equal(r$p_bh[-1], p.adjust(r$p_value[-1], "BH"))
+  expect_error(signature_tests(x, g, "none"), "reference")
+})

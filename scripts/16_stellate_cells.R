@@ -13,14 +13,14 @@
 #                  (NOT USED IN THE MANUSCRIPT; docs/ANALYSIS_NOTES.md, note 1)
 #                  (Updated_RNA preferred)
 #   all            extract + analyze (default)
-#   pooled         the tables of the manuscript figure (Supplementary Fig. S3;
-#                  figures/figS_stellate_compact.R), with all cells of a group
+#   pooled         the tables of the manuscript figure (Supplementary Fig. 6;
+#                  figures/figS6.R), with all cells of a group
 #                  taken together and no mouse assignment (authors' decision of
 #                  4 Dec 2026): genes by cell state, Spp1 by condition x
 #                  compartment x cell group, state counts by condition, the
 #                  distance of liver HSCs to the tumor, and the tissue region
 #                  and field shown on the map. Reads the per-cell
-#                  table only. Run and checked by run_figS3_stellate.sh.
+#                  table only. Run and checked by run_figS6_stellate.sh.
 #
 # Mesenchymal cells = celltype.l2 "Fibroblasts" (the only mesenchymal label).
 # Their sub-clusters (Sub_Cluter) are assigned to states by one rule

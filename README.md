@@ -25,20 +25,22 @@ MC38-met tumor cells (Spp1 wild type or knock-out) were injected into wild-type 
 |---|---|---|
 | 2 | C–E | `scripts/07_descriptive.R` |
 | 3 | A–E; F (images) | `scripts/07_descriptive.R`, `scripts/14_fov_images.R` |
-| 4 | A–F; G–J (images) | `scripts/07_descriptive.R`, `scripts/10_cellchat.R`, `scripts/14_fov_images.R` |
+| 4 | A–F, O; G–J (images) | `scripts/07_descriptive.R`, `scripts/10_cellchat.R`, `scripts/14_fov_images.R` |
 | 5 | A–G | `scripts/07_descriptive.R`, `scripts/13_myeloid_trajectory.R` |
 | 6 | A, B, D, E, J, O; C, M (images) | `scripts/07_descriptive.R`, `scripts/11_colocalization.R`, `scripts/14_fov_images.R` |
 | 7 | A–G, K; H–J (images) | `scripts/07_descriptive.R`, `scripts/10_cellchat.R`, `scripts/11_colocalization.R`, `scripts/12_insitucor.R`, `scripts/14_fov_images.R` |
 | S1 | B, C | `scripts/07_descriptive.R` |
 | S2 | A, B; C (images) | `scripts/07_descriptive.R`, `scripts/14_fov_images.R` |
-| S3 | A–D | `scripts/16_stellate_cells.R` |
-| S4 | A, B | `scripts/10_cellchat.R` |
+| S3 | A, B | `scripts/10_cellchat.R` |
+| S4 | whole figure | `scripts/10_cellchat.R` |
 | S5 | whole figure | `scripts/10_cellchat.R` |
-| S6 | whole figure | `scripts/10_cellchat.R` |
-| S9 | A | `scripts/07_descriptive.R` |
+| S6 | A–D | `scripts/16_stellate_cells.R` |
+| S7 | A | `scripts/07_descriptive.R` |
 | S10 | whole figure | `scripts/12_insitucor.R` |
 
-Figure and panel numbers follow the final figures (6 Dec 2026). Three supplementary figures were split off or renumbered after their scripts were written, so a script name may differ from the figure it draws: `figures/figS4.R` draws S4A–B, S5 and S6, `figures/figS7.R` draws S9A, and `figures/figS8.R` draws S10. `bash run_r1_panels.sh collect` copies every panel into `results/figures/R1_panels/` under its manuscript name.
+Figure and panel numbers follow the final manuscript and supplement (December 2026). Each figure script is named after the figure it draws (`figures/figS3_S5.R` draws Supplementary Figs. 3–5). `bash run_r1_panels.sh collect` copies every panel into `results/figures/R1_panels/` under its manuscript name.
+
+**Fig. 4O (MAPK signature score).** The score of each cancer cell is computed with `Seurat::AddModuleScore` from nine genes of the MAPK Pathway Activity Score (MPAS; Wagle *et al.*, *npj Precis. Oncol.* 2, 7, 2018: *Spry2*, *Spry4*, *Etv4*, *Etv5*, *Dusp4*, *Dusp6*, *Ccnd1*, *Epha2*, *Epha4*; the tenth gene, *Phlda1*, is not in the CosMx panel), in the cancer-cell object, as in the original analysis (`scripts/07_descriptive.R signature`). The groups are compared with WTt-WTm by two-sided Wilcoxon tests on cells.
 
 `docs/figure_panel_inventory.csv` lists every panel with its analysis step, figure script, output file and run script, and says which panels have been checked on the real data and what the authors still have to confirm. The other panels of the manuscript (human data, wet-lab experiments, AtoMx image exports, schematics) are not made by this code.
 
@@ -69,7 +71,7 @@ run_*.sh   one command per analysis: runs the steps, draws the panels, checks th
 
 ## Requirements
 
-R 4.4 or later (developed with R 4.4.3, Seurat 5.4, SeuratObject 5.3). `Rscript tools/check_environment.R` lists the packages the pipeline uses and which of them are missing. The object of all cells is a 16 GB file that takes about 37 GB in memory, so the steps that read it need a machine with plenty of memory; drawing figures from tables needs little.
+R 4.4 or later (developed with R 4.4.3, Seurat 5.4, SeuratObject 5.3). `Rscript tools/check_environment.R` lists the packages the pipeline uses and which of them are missing. The object of all cells is a 16 GB file that takes about 37 GB in memory, and the cancer-cell object of Fig. 4O is a 9 GB file, so the steps that read them need a machine with plenty of memory; drawing figures from tables needs little.
 
 ## Set-up
 
@@ -108,7 +110,7 @@ Rscript scripts/16_stellate_cells.R extract
 bash run_fig5_efg.sh
 bash run_pooled_colocalization.sh
 bash run_fig7k_insitucor.sh
-bash run_figS3_stellate.sh
+bash run_figS6_stellate.sh
 bash run_expression_and_images.sh
 bash run_r1_panels.sh
 ```
@@ -116,22 +118,22 @@ bash run_r1_panels.sh
 | Command | What it does |
 |---|---|
 | `scripts/00_setup_metadata.R --check` | checks the sample and field tables in `config/` |
-| `scripts/07_descriptive.R` | cell-type and niche proportions, source of the Spp1 transcripts, marker genes, per-cell table for UMAPs and maps, expression tables |
+| `scripts/07_descriptive.R` | cell-type and niche proportions, source of the Spp1 transcripts, marker genes, per-cell table for UMAPs and maps, expression tables, MAPK signature score of the cancer cells |
 | `scripts/10_cellchat.R` | CellChat on one representative field per niche |
 | `scripts/13_myeloid_trajectory.R` | Slingshot pseudotime of the myeloid cells |
 | `scripts/16_stellate_cells.R extract` | per-cell table of the mesenchymal marker genes |
 | `run_fig5_efg.sh` | Fig. 5E–G on one monocyte-to-macrophage axis |
 | `run_pooled_colocalization.sh` | co-localization of cell types within each niche (Fig. 6D, 7G) |
 | `run_fig7k_insitucor.sh` | InSituCor with neighbours on the same slide (Fig. 7K, S10) |
-| `run_figS3_stellate.sh` | stellate cells and fibroblasts (Supplementary Fig. 3) |
-| `run_expression_and_images.sh` | tables for the dot plots, bars and violins; pathway centrality; images of single fields of view |
+| `run_figS6_stellate.sh` | stellate cells and fibroblasts (Supplementary Fig. 6) |
+| `run_expression_and_images.sh` | tables for the dot plots, bars and violins; MAPK signature score (Fig. 4O); pathway centrality; images of single fields of view |
 | `run_r1_panels.sh` | draws every panel from the tables and collects them in `results/figures/R1_panels/` under the manuscript's panel names (PDF, SVG, PNG, TIFF) |
 
 ## Mouse-level analyses
 
 The repository also holds versions of several analyses in which every tissue piece is taken as one animal (pseudobulk gene tests, co-localization, niche prevalence, InSituCor replication, CellChat recurrence). They are **not used in the manuscript**, because the pieces could not be assigned to animals with certainty, and are kept for studies in which the animals are identified. Where they are:
 
-- `scripts/08_niche_reproducibility.R`, `scripts/09_pseudobulk_genes.R` and the `figures/figS_*` scripts other than `figS_stellate_compact.R` (each says so in its first lines);
+- `scripts/08_niche_reproducibility.R`, `scripts/09_pseudobulk_genes.R` and the `figures/figS_*` scripts (each says so in its first lines);
 - modes of other stage scripts, named in their headers: `scripts/11_colocalization.R` (`condition`, `niche`, `radius`), `scripts/12_insitucor.R` (`prepare`, `analyze`, `summarize`), `scripts/13_myeloid_trajectory.R` (`mouse`), `scripts/16_stellate_cells.R` (`analyze`). Some of these are the default of the script; the manuscript uses the modes `pooled`, `allcells` and `one_axis`, which the `run_*.sh` scripts call;
 - panels with `mouse` in their name (for example `figures/fig6.R D_mouse`);
 - mouse-level tables that stages 07, 10 and 13 write next to the all-cells tables (for example the folder `per_mouse/` and tables with `by_mouse`, `mouse_` or `recurrence` in their name). The manuscript panels do not read them.
@@ -142,6 +144,10 @@ The repository also holds versions of several analyses in which every tissue pie
 
 - Raw and AtoMx-processed data: GEO GSE309155.
 - Analysis objects read by this pipeline, the label-transfer reference and the cell-type label tables (`docs/UPSTREAM.md`): to be deposited (DOI to be added).
+
+## Authorship of the code and use of AI tools
+
+The original analysis code (in the authors' analysis scripts, from which every step here was ported) was written by the authors. Claude (Anthropic), an AI assistant, was used under the authors' direction to turn that code into this pipeline: to simplify and reorganize it into stage, figure and run scripts, to correct errors found along the way, to write tests and checks, to audit the code and its outputs against the manuscript figures, and to prepare the documentation and the repository. The authors reviewed the changes, ran the pipeline on the real data and take responsibility for the code and the results.
 
 ## Licence and citation
 

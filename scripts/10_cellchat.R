@@ -5,7 +5,7 @@
 # animal). They are NOT USED IN THE MANUSCRIPT (docs/ANALYSIS_NOTES.md, note 1);
 # the manuscript panels read the all-cells tables only.
 #
-#   Representative FOVs (Fig. 4B/C/E/F, 7E, S4): the manuscript's
+#   Representative FOVs (Fig. 4B-E, 7E, Supplementary Figs. 3-5): the manuscript's
 #   prespecified FOVs for T1-T8, all cells, spatially constrained CellChat with
 #   coordinates in um (250-um secreted range, 10-um contact range, tolerance
 #   = median equivalent cell radius), population.size = TRUE, 100 bootstraps.

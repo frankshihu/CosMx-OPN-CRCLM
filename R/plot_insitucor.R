@@ -1,4 +1,4 @@
-# Plot builders for the InSituCor panels: pooled heatmaps (Fig. 7K, S8) and the
+# Plot builders for the InSituCor panels: pooled heatmaps (Fig. 7K, Supplementary Fig. 10) and the
 # mouse-level replication figure (figS_insitucor_mouse.R). Ported from the InSituCor block of
 # Rscripts/scratch_space_code.R (pheatmap defaults kept, so the clustering is
 # the published one) and Rscripts/plot_insitucor_mouse_replication_2026.R.

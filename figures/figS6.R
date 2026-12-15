@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Hepatic stellate cells as a source of Spp1: one compact figure for
+# Supplementary Figure 6. Hepatic stellate cells as a source of Spp1: one compact figure for
 # Reviewer 2, comment 2 ("their relative roles should be addressed").
 # Reads stage-16 tables (results/16_stellate_cells/); no statistics here.
 #   a  where the cells are: map of one tissue region and one enlarged FOV at
@@ -13,18 +13,18 @@
 # cells and CAFs they are upper limits (signal from neighbouring cells included).
 #
 # Two versions:
-#   (default)  the manuscript figure, Supplementary Fig. 3: all cells of a group
+#   (default)  the manuscript figure, Supplementary Fig. 6: all cells of a group
 #              taken together, no mouse assignment (authors' decision of 4 Dec
 #              2026). Reads stage 16 `pooled`. Saved under the name in params
 #              figures$stellate$compact$figure_name, as the whole figure and as
-#              single panels. Run and checked by run_figS3_stellate.sh.
+#              single panels. Run and checked by run_figS6_stellate.sh.
 #   mouse      the mouse-level version (means of mice, one circle per mouse;
 #              reads stage 16 `analyze`). Not in the manuscript; kept for studies
 #              with identified animals. Saved as FigS_stellate_compact.
 # The full mouse-level analysis (abundance, paired genes, distance, host-genotype
 # tests) is in figures/figS_stellate.R and figures/figS_stellate_spatial.R.
 #
-# Usage: Rscript figures/figS_stellate_compact.R [mouse]
+# Usage: Rscript figures/figS6.R [mouse]
 
 suppressPackageStartupMessages({ library(data.table); library(ggplot2); library(patchwork) })
 script_dir <- local({

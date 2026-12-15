@@ -5,7 +5,7 @@
 # Panels e-g rest on the assumption that the Spp1 signal of host cells in host-KO mice is
 # background; knock-out cells can retain detectable Spp1 mRNA, so that assumption is not safe
 # (docs/ANALYSIS_NOTES.md, note 2).
-# Hepatic stellate cells and Spp1 (mouse-level version of Supplementary Fig. 3).
+# Hepatic stellate cells and Spp1 (mouse-level version of Supplementary Fig. 6; not in the manuscript).
 # Reads stage-16 tables (results/16_stellate_cells/); no statistics here.
 #   a  marker profile of the four mesenchymal states (mean over mice)
 #   b  abundance of each state per mouse (% of compartment cells)

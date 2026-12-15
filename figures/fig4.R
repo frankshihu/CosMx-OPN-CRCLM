@@ -16,6 +16,10 @@
 #   4F  cancer-cell subtype proportions in tumor nodules by sample (the tumor-
 #       nodule cell-type table restricted to the five subtypes, rescaled to 1)
 #   Panels 4G-J (fields of view) are drawn by scripts/14_fov_images.R.
+#   4O  MAPK signature score of the cancer cells by sample (violins with box plots;
+#       stage 07 `signature`: AddModuleScore of the MAPK Pathway Activity Score
+#       genes; brackets: two-sided Wilcoxon tests on cells against WTt-WTm,
+#       **** P < 1e-4, as in the legacy figure)
 #   Sizes of the CellChat panels (params figures.descriptive.fig4_cellchat_mm) fit
 #   their places in the assembled figure.
 #   The CellChat panels come from stage 10 (one field of view per niche,
@@ -42,7 +46,7 @@
 #       Fig4_Spp1_source_T1_mouse, Fig4_Spp1_source_T1_mouse_bars
 #       (reads transcript_source/Spp1_T1_source_by_mouse_celltype.l1.csv).
 #
-# Usage: Rscript figures/fig4.R [A B C D E F SPP1_UMAP SPP1_SOURCE SPP1_SOURCE_MOUSE]
+# Usage: Rscript figures/fig4.R [A B C D E F O SPP1_UMAP SPP1_SOURCE SPP1_SOURCE_MOUSE]
 #        (default: the manuscript panels)
 
 suppressPackageStartupMessages({
@@ -246,6 +250,16 @@ panel_E <- function() {                      # network roles of the cell types i
   save_source_data(z, "Fig4", "Fig4E")
 }
 
+panel_O <- function() {                      # MAPK signature score of the cancer cells
+  sg <- params$descriptive$signature
+  f <- function(x) results_path("07_descriptive", "signature", x, root = root, paths = paths)
+  if (!file.exists(f("fig4O_cells.csv.gz"))) stop("Missing ", f("fig4O_cells.csv.gz"), " - run: Rscript scripts/07_descriptive.R signature")
+  d <- fread_gz(f("fig4O_cells.csv.gz")); tests <- fread(f("fig4O_tests.csv"))
+  p <- score_violins(d, sg$group_by, cond_levels, pal$color.sample, tests, y_title = "MAPK signature score")
+  s <- unlist(fd$fig4O_mm); save_panel(p, "Fig4", "Fig4O", s[1], s[2], root = root, paths = paths, svg = FALSE)
+  save_source_data(tests, "Fig4", "Fig4O")    # the per-cell scores stay in results/07_descriptive/signature/
+}
+
 # Spp1 transcripts of niche T1 by source, all cells of the niche taken together
 panel_spp1_source <- function() {
   fp <- params$figures$fig4_spp1_source
@@ -260,7 +274,7 @@ panel_spp1_source <- function() {
   save_source_data(d[order(-gene_counts)], "Fig4", "Fig4_Spp1_source_T1")
 }
 
-manuscript <- c("A", "B", "C", "D", "E", "F")
-run_panels(list(A = panel_A, B = panel_B, C = panel_C, C_ALL = panel_C_all, D = panel_D, E = panel_E, F = panel_F,
+manuscript <- c("A", "B", "C", "D", "E", "F", "O")
+run_panels(list(A = panel_A, B = panel_B, C = panel_C, C_ALL = panel_C_all, D = panel_D, E = panel_E, F = panel_F, O = panel_O,
                 SPP1_UMAP = panel_spp1_umap, SPP1_SOURCE = panel_spp1_source,
                 SPP1_SOURCE_MOUSE = panel_spp1_source_mouse), 4, default = manuscript)

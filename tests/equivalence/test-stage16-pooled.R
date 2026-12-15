@@ -1,12 +1,12 @@
 #!/usr/bin/env Rscript
-# Checks of the all-cells stellate-cell tables (stage 16 `pooled`; Supplementary Fig. 3).
+# Checks of the all-cells stellate-cell tables (stage 16 `pooled`; Supplementary Fig. 6).
 #
 #   1. Internal consistency: every table against a recomputation from the
 #      per-cell table with different code (base R), the map selection against
 #      its rule, and - where the mouse-level tables of `analyze` exist - the
 #      pooled counts against the sums over mice.
 #   2. Agreement with the reference run of 4 Dec 2026
-#      (tests/equivalence/reference/figS3_*_20261204.csv).
+#      (tests/equivalence/reference/stellate_*_20261204.csv).
 #   3. What the figure is read as showing (the statements of the legend).
 #
 # Run after: Rscript scripts/16_stellate_cells.R pooled
@@ -134,16 +134,16 @@ if (file.exists(f_pb) && file.exists(f_s1)) {
 # ---- 2. reference run -----------------------------------------------------------
 g <- "2 reference run"
 ref <- function(f) fread(file.path(root, "tests", "equivalence", "reference", f))
-r1 <- merge(ref("figS3_genes_by_state_20261204.csv"), GS, by = c("state", "gene"), suffixes = c(".ref", ""))
+r1 <- merge(ref("stellate_genes_by_state_20261204.csv"), GS, by = c("state", "gene"), suffixes = c(".ref", ""))
 check(g, "genes by state equal the reference", nrow(r1) == nrow(GS) && all(r1$n_cells == r1$n_cells.ref) && all(r1$gene_counts == r1$gene_counts.ref) &&
         near(r1$per10k, r1$per10k.ref) && near(r1$fraction_detected, r1$fraction_detected.ref),
       "if this fails, the per-cell table differs from the one of the reference run")
-r2 <- merge(ref("figS3_spp1_by_condition_compartment_group_20261204.csv"), S1, by = c("condition", "compartment", "group"), suffixes = c(".ref", ""))
+r2 <- merge(ref("stellate_spp1_by_condition_compartment_group_20261204.csv"), S1, by = c("condition", "compartment", "group"), suffixes = c(".ref", ""))
 check(g, "Spp1 table equals the reference", nrow(r2) == nrow(S1) && all(r2$n_cells == r2$n_cells.ref) && all(r2$gene_counts == r2$gene_counts.ref) &&
         near(r2$share_of_compartment_spp1, r2$share_of_compartment_spp1.ref))
-rd <- merge(ref("figS3_liver_hsc_distance_20261204.csv"), DS, by = "state", suffixes = c(".ref", ""))
+rd <- merge(ref("stellate_liver_hsc_distance_20261204.csv"), DS, by = "state", suffixes = c(".ref", ""))
 check(g, "distance table equals the reference", nrow(rd) == nrow(DS) && all(rd$n_cells == rd$n_cells.ref) && near(rd$median_dist_um, rd$median_dist_um.ref, 1e-6))
-r3 <- ref("figS3_map_selection_20261204.csv")
+r3 <- ref("stellate_map_selection_20261204.csv")
 now <- MF[fov_shown == TRUE, .(condition, region, fov_id)]
 check(g, "region and FOV shown equal the reference", nrow(merge(r3, now, by = c("condition", "region", "fov_id"))) == nrow(r3) && nrow(now) == nrow(r3),
       paste(sprintf("%s %s", now$condition, now$fov_id), collapse = "; "))

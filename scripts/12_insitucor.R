@@ -18,7 +18,7 @@
 # submitted run; `pooled` re-runs it exactly as executed (all cells;
 # conditioning on SampleID; non-default k = 100, module size 2-25, max_cells =
 # 1e5, attribution subset 1000; optional and slow). Kept for the record:
-# Fig. 7K and S8A come from the corrected all-cells runs below.
+# Fig. 7K and Supplementary Fig. 10 come from the corrected all-cells runs below.
 #
 # Corrected all-cells runs (`allcells`;
 # docs/ANALYSIS_NOTES.md, note 7): in the submitted run the cells of
@@ -36,7 +36,7 @@
 #
 # Usage:
 #   Rscript scripts/12_insitucor.R [prepare|analyze|summarize|all]   # mouse replication (default all)
-#   Rscript scripts/12_insitucor.R pooled_tables                    # export the deposited pooled result (Fig. 7K, S8)
+#   Rscript scripts/12_insitucor.R pooled_tables                    # export the deposited pooled result (submitted Fig. 7K, S8)
 #   Rscript scripts/12_insitucor.R pooled                           # optional re-run of the pooled analysis
 #   Rscript scripts/12_insitucor.R allcells                         # corrected all-cells runs (long; resumable)
 #   Rscript scripts/12_insitucor.R allcells_tables                  # their tables and the comparison with the submission
@@ -214,7 +214,7 @@ summarize_results <- function() {
                  fraction_mice_positive = mean(spearman_rho > 0, na.rm = TRUE)), by = module],
          out("attribution_profile_similarity_summary.csv"))
 
-  # Pooled heatmaps (Fig. 7K, S8B-D) vs element-wise median/mean of the 17 mouse matrices.
+  # Pooled heatmaps (submitted Fig. 7K, S8B-D) vs element-wise median/mean of the 17 mouse matrices.
   hv <- rbindlist(lapply(targets, function(m) {
     L <- as.matrix(pooled$attributionmats[[m]])
     arr <- array(NA_real_, dim = c(nrow(L), ncol(L), length(res)),
@@ -309,7 +309,7 @@ summarize_results <- function() {
 }
 
 # ---------------------------------------------------------------------------
-# Pooled result as long tables for the heatmaps of Fig. 7K and S8 (row/col
+# Pooled result as long tables for the heatmaps of the submitted Fig. 7K and S8 (row/col
 # give the matrix order in the deposited object, which pheatmap's clustering
 # tie-breaks depend on).
 export_pooled_tables <- function() {

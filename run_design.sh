@@ -152,7 +152,7 @@ if want fig; then
   run fig figures/fig5.R A_mouse R1_one_axis_mouse
   run fig figures/figS_stellate.R
   run fig figures/figS_stellate_spatial.R
-  run fig figures/figS_stellate_compact.R mouse      # the manuscript's Fig. S3 uses all cells: run_figS3_stellate.sh
+  run fig figures/figS6.R mouse                      # the manuscript's Fig. S6 uses all cells: run_figS6_stellate.sh
   # the supplementary set (drafted during the revision; not in the manuscript)
   run fig figures/figS_niches.R
   run fig figures/figS_cellchat.R

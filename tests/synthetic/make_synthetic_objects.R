@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # A small synthetic data set with the structure of the analysis objects, for
 # trying the object-reading steps of the pipeline without the real data
-# (stage 07 modes markers / embeddings / expression, stage 14). It is random:
+# (stage 07 modes markers / embeddings / expression / signature, stage 14). It is random:
 # nothing in it resembles a biological result.
 #
 # Written to <out>/Integrated/06_rds_outputs/:
@@ -11,6 +11,7 @@
 #       transcript positions, and the metadata columns the pipeline reads
 #   Tumor_integrated_filtered_09_16_25.rds the cells of the tumor niches, minus
 #       B cells and erythrocytes (as in the real tumor object), without images
+#   Tumor_filtered_09_16_25.rds            the cancer cells, without images (stage 07 `signature`)
 #   spatial_data_color_scheme.Rdata        palettes under the names the figures use
 # The fields of view are real rows of config/fov_map.csv, so the FOV-to-sample
 # join of the pipeline works; the fields named in config/fov_images.csv are
@@ -42,7 +43,8 @@ l1_of <- function(x) ifelse(x %in% cancer, "Colon Cancer Cells", ifelse(grepl("M
                      ifelse(x %in% c("T Cells", "NK Cells"), "T NK Cells", x)))
 niches <- unlist(params$figures$descriptive$niche_levels)
 genes <- unique(c("Spp1", unlist(lapply(params$descriptive$expression$sets, function(s) unlist(s$genes))),
-                  "Cxcl10", "Plac8", "Cd74", "Mki67", paste0("Gene", 1:40)))
+                  unlist(lapply(params$descriptive$signature$sets, function(s) unlist(s$genes))),
+                  "Cxcl10", "Plac8", "Cd74", "Mki67", paste0("Gene", 1:160)))   # enough genes for the control-gene bins of AddModuleScore
 
 md <- rbindlist(lapply(seq_len(nrow(fovs)), function(i) {
   # each FOV is a 0.5 mm square at its own place on the slide; one or two niches per FOV
@@ -98,6 +100,8 @@ saveRDS(obj, file.path(dir, "Full_dataset_for_figure_plotting.rds"))
 keep <- md[!NicheID %in% c("L1", "L2") & !celltype.l2 %in% c("B Cells", "Erythrocytes"), cell]
 tumor <- subset(obj, cells = keep); for (im in Images(tumor)) tumor[[im]] <- NULL
 saveRDS(tumor, file.path(dir, "Tumor_integrated_filtered_09_16_25.rds"))
+cc_obj <- subset(obj, cells = md[celltype.l1 == "Colon Cancer Cells", cell]); for (im in Images(cc_obj)) cc_obj[[im]] <- NULL
+saveRDS(cc_obj, file.path(dir, "Tumor_filtered_09_16_25.rds"))
 
 hues <- function(k, s) grDevices::hcl(h = seq(15, 375, length.out = k + 1)[-1] + s, c = 80, l = 60)
 color.l2 <- stats::setNames(hues(length(l2), 0), l2); l1 <- unique(md$celltype.l1); l3 <- unique(md$celltype.l3)

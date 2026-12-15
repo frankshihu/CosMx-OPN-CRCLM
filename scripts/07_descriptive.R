@@ -5,7 +5,7 @@
 # animal). They are NOT USED IN THE MANUSCRIPT (docs/ANALYSIS_NOTES.md, note 1);
 # the manuscript panels read the all-cells tables only.
 #
-#   proportions  cell-type and niche composition (Fig. 2E, 3D-E, 4A, 4H,
+#   proportions  cell-type and niche composition (Fig. 2E, 3D-E, 4A, 4F,
 #                6A-B, 7A-B), in two versions:
 #                  legacy/     the submitted tables, reproduced exactly
 #                  corrected/  one consistent cell set for the tumor-nodule
@@ -17,19 +17,25 @@
 #                compared with the mean of the others). Figures use the corrected tables
 #                (params.yml descriptive$tumor_nodules$figures_use).
 #   source       Spp1 transcripts by cell type per FOV, niche and mouse
-#                (Fig. 4G uses the niche table of all cells).
+#                (not in the final figures: the Spp1-source pie of an earlier
+#                Fig. 4, figures/fig4.R SPP1_SOURCE, uses the niche table of all cells).
 #   markers      FindAllMarkers tables for clusters, cell types (l2, l3) and
 #                niches (S1B-C, Fig. 7C), with top-10 tables.
 #   expression   expression of chosen genes summarised by group of cells, for
 #                the dot plots (Fig. 6E, 6O, 7C, 7D, 7F, S1B-C), the bar chart
-#                of Fig. 6J and the violins of Fig. S9A. Gene sets, cells and
+#                of Fig. 6J and the violins of Supplementary Fig. 7A. Gene sets, cells and
 #                groups: params.yml descriptive$expression$sets. Statistics as
 #                Seurat::DotPlot computes them (R/descriptive.R
 #                expression_summary()). Sets that take their genes from the
 #                marker tables need `markers` to have run.
+#   signature    gene-signature score of every cancer cell (Fig. 4O: the MAPK
+#                Pathway Activity Score genes) with Seurat::AddModuleScore,
+#                computed in the cancer-cell object as the legacy figure script
+#                did, and Wilcoxon tests of each group against WTt-WTm
+#                (params.yml descriptive$signature).
 #   embeddings   per-cell plotting table: UMAP (harmony_umap), slide
 #                coordinates, labels and the normalized expression of a few
-#                genes (Fig. 2C-D, 3A-C, 4D, S2), so figure scripts never load
+#                genes (Fig. 2C-D, 3A-C, S2), so figure scripts never load
 #                the 16-GB object.
 #
 # Ported from the descriptive part of
@@ -43,13 +49,14 @@
 #   Rscript scripts/07_descriptive.R markers       # loads the object; long (presto recommended)
 #   Rscript scripts/07_descriptive.R embeddings    # loads the object; a few minutes
 #   Rscript scripts/07_descriptive.R expression    # loads the object; a few minutes
-#   Rscript scripts/07_descriptive.R all           # default: object read once, all
+#   Rscript scripts/07_descriptive.R signature     # loads the cancer-cell object (~9 GB); a few minutes
+#   Rscript scripts/07_descriptive.R all           # default: each object read once, all modes
 
 suppressPackageStartupMessages(library(data.table))
 
 args <- commandArgs(trailingOnly = TRUE)
 mode <- if (length(args)) args[1] else "all"
-modes <- c("proportions", "source", "markers", "embeddings", "expression", "all")
+modes <- c("proportions", "source", "markers", "embeddings", "expression", "signature", "all")
 if (!mode %in% modes) stop("Mode must be one of: ", paste(modes, collapse = ", "))
 run <- function(m) mode %in% c(m, "all")
 
@@ -276,7 +283,7 @@ if (run("source")) {
     fwrite(by_mouse_niche[order(NicheID, celltype.l2, condition, mouse_id)],
            out("transcript_source", paste0(g, "_source_by_mouse_niche_celltype.csv")))
 
-    # Fig. 4G replacement: source among all cells of a niche, mouse by mouse
+    # Spp1 source among all cells of a niche, mouse by mouse (not in the manuscript)
     pmn <- ts$per_mouse_niche
     grp <- if (pmn$group_by == "celltype.l1") "celltype.l1" else "celltype.l2"
     grp_levels <- column_levels(cells[[C[[if (grp == "celltype.l1") "l1" else "l2"]]]])
@@ -439,6 +446,51 @@ if (run("expression")) {
   }
   fwrite(rbindlist(manifest), out("expression", "expression_sets_manifest.csv"))
   rm(X); invisible(gc())
+}
+
+# ---------------------------------------------------------------------------
+# 6. Gene-signature scores of the cancer cells (Fig. 4O)
+# ---------------------------------------------------------------------------
+# As Rscripts/Full_dataset_ingegrated_figure_plotting_09_12_25.R computed them:
+# the cancer-cell object (Tumor_filtered_09_16_25.rds), NormalizeData on its
+# Updated_RNA counts, then AddModuleScore with that assay. The control genes of
+# AddModuleScore are drawn from the genes of the object binned by their mean
+# expression over its cells, so the score depends on the object: it is computed
+# in the same object as in the submitted figure.
+if (run("signature")) {
+  sg <- cfg$signature
+  if (!is.null(obj)) { rm(obj); invisible(gc()) }        # the analysis object is not used here
+  suppressPackageStartupMessages({ library(Seurat); library(SeuratObject) })
+  so <- read_frozen_rds(legacy_path(paths$inputs[[sg$input]], paths))
+  so@images <- list()                                     # images are not needed (memory)
+  DefaultAssay(so) <- sg$assay
+  so <- NormalizeData(so, assay = sg$assay, verbose = FALSE)
+  grp <- as.character(so@meta.data[[sg$group_by]])
+  if (is.null(grp) || anyNA(grp)) stop("Signature: cells without ", sg$group_by)
+  if (length(bad <- setdiff(unique(grp), cond_levels))) stop("Signature: unknown ", sg$group_by, " ", paste(bad, collapse = ", "))
+  dir.create(dirname(out("signature", "x")), recursive = TRUE, showWarnings = FALSE)
+  manifest <- list()
+  for (id in names(sg$sets)) {
+    s <- sg$sets[[id]]
+    genes <- unlist(s$genes)
+    used <- intersect(genes, rownames(so[[sg$assay]]))
+    if (!length(used)) stop("Signature ", id, ": none of its genes is in ", sg$assay)
+    if (length(miss <- setdiff(genes, used))) message("Signature ", id, ": genes not in the panel, left out: ", paste(miss, collapse = ", "))
+    so <- AddModuleScore(so, features = list(used), assay = sg$assay, ctrl = s$ctrl, seed = s$seed, name = "signature_score_")
+    pc <- data.table(cell_key = colnames(so), group = grp, score = so$signature_score_1)
+    so$signature_score_1 <- NULL
+    setnames(pc, "group", sg$group_by)
+    fwrite(pc, out("signature", paste0(id, "_cells.csv.gz")))
+    tests <- signature_tests(pc$score, pc[[sg$group_by]], sg$reference, cond_levels)
+    setnames(tests, "group", sg$group_by)
+    fwrite(tests, out("signature", paste0(id, "_tests.csv")))
+    manifest[[id]] <- data.table(set = id, name = s$name, n_cells = nrow(pc), genes_requested = paste(genes, collapse = ";"),
+                                 genes_used = paste(used, collapse = ";"), ctrl = s$ctrl, seed = s$seed, assay = sg$assay,
+                                 input = paths$inputs[[sg$input]], seurat = as.character(packageVersion("Seurat")))
+    message(sprintf("Signature %s: %s cells, %d of %d genes", id, format(nrow(pc), big.mark = ","), length(used), length(genes)))
+  }
+  fwrite(rbindlist(manifest), out("signature", "signature_sets_manifest.csv"))
+  rm(so); invisible(gc())
 }
 
 write_run_log("07_descriptive", root = root,

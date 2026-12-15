@@ -25,4 +25,4 @@ s <- (radius_scatter_panel(matched, metrics) / radius_focal_panel(foc, tests, ta
 save_panel(s, "FigS_coloc_radius", "FigS_coloc_radius", 183, 195, root = root, paths = paths)
 save_source_data(matched, "FigS_coloc_radius", "FigS_coloc_radius_ab"); save_source_data(metrics, "FigS_coloc_radius", "FigS_coloc_radius_ab_metrics")
 save_source_data(foc, "FigS_coloc_radius", "FigS_coloc_radius_c_points"); save_source_data(tests, "FigS_coloc_radius", "FigS_coloc_radius_c_tests")
-message("Supplementary Fig. 11 written")
+message("Figure written (mouse level; not in the manuscript)")

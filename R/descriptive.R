@@ -209,3 +209,37 @@ expression_summary <- function(X, group, split = NULL) {
 #' the marker table, each gene once.
 marker_genes <- function(markers, n, by = "avg_log2FC") unique(top_markers(markers, n, by)$gene)
 
+
+#' Compare a per-cell score between each group and a reference group, as the
+#' legacy figure (ggpubr::stat_compare_means, method "wilcox.test"): two-sided
+#' Wilcoxon rank-sum tests on cells (normal approximation), with ggpubr's
+#' significance labels. Also gives the Benjamini-Hochberg adjustment across the
+#' comparisons. Cells are the unit: the P values describe the profiled cells,
+#' not variation between animals.
+#' @param score     numeric score of each cell
+#' @param group     group of each cell
+#' @param reference the group the others are compared with
+#' @param levels    order of the groups (default: as they first occur)
+#' @return one row per group: n_cells, mean, median, quartiles and, for the
+#'   groups other than the reference, the difference in medians, P, BH P and label
+signature_tests <- function(score, group, reference, levels = NULL) {
+  stopifnot(length(score) == length(group))
+  group <- as.character(group)
+  if (is.null(levels)) levels <- unique(group)
+  levels <- intersect(levels, unique(group))
+  if (!reference %in% levels) stop("signature_tests: no cell of the reference group ", reference)
+  ref <- score[group == reference]
+  res <- data.table::rbindlist(lapply(levels, function(g) {
+    x <- score[group == g]
+    p <- if (g == reference) NA_real_ else stats::wilcox.test(x, ref, exact = FALSE)$p.value
+    data.table::data.table(group = g, n_cells = length(x), mean = mean(x), median = stats::median(x),
+                           q25 = unname(stats::quantile(x, 0.25)), q75 = unname(stats::quantile(x, 0.75)),
+                           reference = reference,
+                           median_difference = if (g == reference) NA_real_ else stats::median(x) - stats::median(ref),
+                           p_value = p)
+  }))
+  res[, p_bh := stats::p.adjust(p_value, method = "BH")]
+  res[, label := data.table::fifelse(is.na(p_value), "",
+         as.character(cut(p_value, c(-Inf, 1e-4, 1e-3, 1e-2, 0.05, Inf), c("****", "***", "**", "*", "ns"))))]
+  res[]
+}

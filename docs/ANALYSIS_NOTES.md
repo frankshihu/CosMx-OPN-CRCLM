@@ -43,13 +43,13 @@ Pairs of a cell type with itself are not tested and are drawn as grey boxes. The
 
 The submitted Slingshot fit ran on the two-dimensional UMAP with the three cell-type labels as its only nodes, and showed one lineage. For the revision, panels D–G use a Slingshot fit on the first 10 Harmony components with monocytes as the start and M1-like and M2-like macrophages as the two ends (`scripts/13_myeloid_trajectory.R revised`). Each cell gets one value on a monocyte-to-macrophage axis: the mean of its pseudotimes on the two branches, weighted by its assignment to them (`one_axis`). Panel H (scVI) is not drawn by this pipeline.
 
-## 7. InSituCor (Fig. 7K, Supplementary Fig. S10)
+## 7. InSituCor (Fig. 7K, Supplementary Fig. 10)
 
-In the submitted run the cells of both slides lay in one coordinate plane, so cells of different slides could be taken as neighbours, and the module search was conditioned on the experimental group only. `scripts/12_insitucor.R allcells` repeats the analysis with the 100 nearest neighbours of a cell taken from its own slide, in three versions: `frozen` (the submitted modules, re-scored), `group` (modules rediscovered, conditioned as submitted) and `celltype` (rediscovered, conditioned on cell type, group, total counts and background, as the method recommends). The figures use the version named in `insitucor$allcells$manuscript_version` (`celltype`). The interferon-response module is found in all versions with nearly the same genes; other modules of the submitted run are not found again once cell type is conditioned on. `figures/fig7.R K_compare` draws the versions side by side; `figures/fig7.R K_submitted` and `figures/figS8.R submitted` still draw the submitted run.
+In the submitted run the cells of both slides lay in one coordinate plane, so cells of different slides could be taken as neighbours, and the module search was conditioned on the experimental group only. `scripts/12_insitucor.R allcells` repeats the analysis with the 100 nearest neighbours of a cell taken from its own slide, in three versions: `frozen` (the submitted modules, re-scored), `group` (modules rediscovered, conditioned as submitted) and `celltype` (rediscovered, conditioned on cell type, group, total counts and background, as the method recommends). The figures use the version named in `insitucor$allcells$manuscript_version` (`celltype`). The interferon-response module is found in all versions with nearly the same genes; other modules of the submitted run are not found again once cell type is conditioned on. `figures/fig7.R K_compare` draws the versions side by side; `figures/fig7.R K_submitted` and `figures/figS10.R submitted` still draw the submitted run.
 
 The colour bar of Fig. 7K is the correlation (r) between a cell type's expression of a gene and the module score of the cell's surroundings.
 
-## 8. CellChat (Fig. 4B-E, 7E, Supplementary Fig. S4-S6)
+## 8. CellChat (Fig. 4B-E, 7E, Supplementary Figs. 3-5)
 
 `scripts/10_cellchat.R` runs CellChat with its spatial constraints on one representative field of view per tumor niche (`cellchat`) and saves the networks as tables. Communication probabilities are weighted by the distance between cells (`distance.use = TRUE`; interaction range 250 µm, contact range 10 µm, tolerance = median cell radius of the field, distances scaled so that the smallest distance between cell groups is 1.5; `cellchat` in `config/params.yml`, `choose_spatial_parameters()` in `R/cellchat_helpers.R`). The submitted analysis ran CellChat on the same fields and cells without the distance weighting; the revision corrects this, and the networks of the two runs share nearly all sender-receiver pairs (Spearman 0.87-0.98 between their strengths, by niche).
 
@@ -57,17 +57,21 @@ The panels are drawn from those tables with ggplot2 (`R/plot_cellchat.R`), so dr
 
 Fig. 4E (`centrality`): sender and receiver scores are the summed outgoing and incoming communication probabilities of a cell type, as in CellChat; mediator and influencer are flow betweenness and information centrality, computed with the functions CellChat calls (`sna::flowbet`, `sna::infocent`).
 
-## 9. Hepatic stellate cells and fibroblasts (Supplementary Fig. S3)
+## 9. Hepatic stellate cells and fibroblasts (Supplementary Fig. 6)
 
 `scripts/16_stellate_cells.R` separates the mesenchymal cells into quiescent and activated stellate cells (liver) and Acta2-high and Acta2-low fibroblasts (tumor) by the Acta2 expression of their sub-clusters, and reports their Spp1 transcripts next to those of tumor cells and macrophages, all cells of a group together (`pooled`).
 
-## 10. Dot plots, bars and violins (Fig. 6E, 6J, 6O, 7C, 7D, 7F, Supplementary Fig. S1B–C, S9A)
+## 10. Dot plots, bars and violins (Fig. 6E, 6J, 6O, 7C, 7D, 7F, Supplementary Figs. 1B–C, 7A)
 
 `scripts/07_descriptive.R expression` writes one table per panel with the statistics of a Seurat dot plot: average expression (mean of the normalized values on the linear scale), percent of cells with a transcript, and the average scaled across the groups of the plot. The unit tests compare these with `Seurat::DotPlot`, and `tests/equivalence/test-expression-images.R` compares them with Seurat's marker tables.
 
 The original scripts hold no code for panels 6E, 6J, 6O, 7D and 7F. Their gene lists were read from the figures (`descriptive$expression$sets`). Fig. 6J shows the mean of the log-normalized expression in the cancer cells of each sample.
 
-## 11. Images of single fields of view (Fig. 3F, 4G–J, 6C, 6M, 7H–J, Supplementary Fig. S2C)
+## 10a. MAPK signature score (Fig. 4O)
+
+`scripts/07_descriptive.R signature` computes the score as the original figure script did: in the object of the cancer cells of the main tumor clusters (`Tumor_filtered_09_16_25.rds`), the Updated_RNA counts are log-normalized and `Seurat::AddModuleScore` scores nine genes of the MAPK Pathway Activity Score (Wagle *et al.*, 2018; *Spry2*, *Spry4*, *Etv4*, *Etv5*, *Dusp4*, *Dusp6*, *Ccnd1*, *Epha2*, *Epha4*; *Phlda1* is not in the CosMx panel) against five control genes per gene drawn from genes of similar mean expression (24 bins, seed 1). AddModuleScore draws its control genes from the genes of the object it is given, binned by their mean over its cells, so the score depends on the cells of that object; it is therefore computed in the same object as before, not in the analysis object. Each group is compared with WTt-WTm by a two-sided Wilcoxon rank-sum test on cells (as ggpubr's `stat_compare_means` did for the published panel); with hundreds of thousands of cells even a small shift gives a very small P, so the medians and quartiles are written next to the P values (`results/07_descriptive/signature/fig4O_tests.csv`).
+
+## 11. Images of single fields of view (Fig. 3F, 4G–J, 6C, 6M, 7H–J, Supplementary Fig. 2C)
 
 `scripts/14_fov_images.R` draws the cells of a field with their outlines and the positions of chosen transcripts. The panels and their fields are listed in `config/fov_images.csv`. The original scripts record the field of only a few published images; rows marked `TO CONFIRM` use the best documented candidate (a field of the niche used in the CellChat analysis, or a field from the example lists of the original script). `scripts/14_fov_images.R select` lists the fields with the largest share of each niche.
 

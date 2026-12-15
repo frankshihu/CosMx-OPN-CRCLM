@@ -39,7 +39,7 @@ descriptive:
   liver_niches: ["L1", "L2"]
   levels:
     niche: ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]
-  # "Tumor nodules only" tables (Fig. 2E, 3D-E, 4H, 6A, 7A).
+  # "Tumor nodules only" tables (Fig. 2E, 3D-E, 4F, 6A, 7A).
   # legacy: the submitted tables, reproduced exactly. The filter's "Kuffler Cells"
   #   is a typo, so Kupffer cells stayed in the niche table; cell types
   #   missing from the factor levels below were dropped from the cell-type
@@ -86,11 +86,11 @@ descriptive:
       celltype.l2: "celltype.l2"
       celltype.l3: "celltype.l3"
       NicheID: "NicheID"
-  transcript_source:            # Fig. 4G
+  transcript_source:            # Spp1 source (an earlier Fig. 4; not in the final figures)
     assay: "Updated_RNA"
     genes: ["Spp1"]
     # Mouse-level Spp1 source in niche T1 (figures/fig4.R SPP1_SOURCE_MOUSE; not used in the manuscript)
-    # among all cells of niche T1, counted in each tissue piece separately. Fig. 4G itself uses the
+    # among all cells of niche T1, counted in each tissue piece separately. The pie (figures/fig4.R SPP1_SOURCE) uses the
     # table of all cells of the niche.
     per_mouse_niche:
       niches: ["T1"]
@@ -127,7 +127,25 @@ descriptive:
       figS7A: {group_by: "celltype.l2", split_by: "NicheID", in_object: "tumor_object", per_cell: true,
                cells: {NicheID: ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]},
                genes: ["Cd44", "Itgav", "Itga8", "Itga5", "Itgb1", "Itgb5"]}
-  embeddings:                   # per-cell plotting table (Fig. 2C-D, 3A-C, 4D, S2)
+  # Gene-signature score of the cancer cells (mode `signature`; Fig. 4O), as the
+  # legacy figure script computed it: the cancer-cell object (paths.yml
+  # inputs$cancer_object, Tumor_filtered_09_16_25.rds), its Updated_RNA counts
+  # log-normalized (Seurat::NormalizeData, scale factor 10,000), then
+  # Seurat::AddModuleScore (ctrl genes per feature, 24 expression bins, seed 1).
+  # Groups are compared with the reference group by two-sided Wilcoxon rank-sum
+  # tests on cells (cells are the unit; the P values describe the profiled cells,
+  # not variation between animals).
+  signature:
+    input: "cancer_object"
+    assay: "Updated_RNA"
+    group_by: "SampleID"
+    reference: "WTt-WTm"
+    sets:
+      # MAPK Pathway Activity Score genes (MPAS; Wagle et al., npj Precis. Oncol. 2018;
+      # 2:7); Phlda1, the tenth MPAS gene, is not in the CosMx mouse panel.
+      fig4O: {name: "MAPK signature score", ctrl: 5, seed: 1,
+              genes: ["Spry2", "Spry4", "Etv5", "Dusp6", "Ccnd1", "Epha2", "Epha4", "Dusp4", "Etv4"]}
+  embeddings:                   # per-cell plotting table (Fig. 2C-D, 3A-C, S2)
     reduction: "harmony_umap"
     assay: "Updated_RNA"
     layer: "data"
@@ -136,7 +154,7 @@ descriptive:
               "x_slide_mm", "y_slide_mm"]
 
 # Stage 09: mouse-level pseudobulk of raw Updated_RNA counts (gene level only;
-# gene-signature scores were dropped by the authors).
+# the gene-signature score of Fig. 4O is computed by stage 07, mode `signature`).
 pseudobulk_genes:
   assay: "Updated_RNA"
   min_cells: 100
@@ -238,14 +256,14 @@ cellchat:
   contact_range_um: 10
   k_min: 10
   representative:                    # niche -> condition + FOV (per-slide FOV number)
-    - {niche: "T1", condition: "WTt-WTm", fov: 61,  panels: "Figure 4B; 4C; 4E; 4F; Figure S4A-D", focal_pathway: "SPP1"}
-    - {niche: "T2", condition: "WTt-KOm", fov: 314, panels: "Figure S4A-D"}
-    - {niche: "T3", condition: "WTt-WTm", fov: 36,  panels: "Figure S4A-D"}
-    - {niche: "T4", condition: "KOt-WTm", fov: 17,  panels: "Figure S4A-D"}
-    - {niche: "T5", condition: "KOt-KOm", fov: 183, panels: "Figure S4A-D"}
-    - {niche: "T6", condition: "WTt-KOm", fov: 299, panels: "Figure 7E; Figure S4A-D", focal_pathway: "CCL"}
-    - {niche: "T7", condition: "KOt-WTm", fov: 97,  panels: "Figure S4A-D"}
-    - {niche: "T8", condition: "WTt-KOm", fov: 198, panels: "Figure S4A-D"}
+    - {niche: "T1", condition: "WTt-WTm", fov: 61,  panels: "Figure 4B-E; Supplementary Figs. 3-5", focal_pathway: "SPP1"}
+    - {niche: "T2", condition: "WTt-KOm", fov: 314, panels: "Supplementary Figs. 3-5"}
+    - {niche: "T3", condition: "WTt-WTm", fov: 36,  panels: "Supplementary Figs. 3-5"}
+    - {niche: "T4", condition: "KOt-WTm", fov: 17,  panels: "Supplementary Figs. 3-5"}
+    - {niche: "T5", condition: "KOt-KOm", fov: 183, panels: "Supplementary Figs. 3-5"}
+    - {niche: "T6", condition: "WTt-KOm", fov: 299, panels: "Figure 7E; Supplementary Figs. 3-5", focal_pathway: "CCL"}
+    - {niche: "T7", condition: "KOt-WTm", fov: 97,  panels: "Supplementary Figs. 3-5"}
+    - {niche: "T8", condition: "WTt-KOm", fov: 198, panels: "Supplementary Figs. 3-5"}
   support:                           # mouse-level recurrence of the focal claims
     min_niche_cells: 100
     min_niche_fovs: 2
@@ -262,7 +280,7 @@ cellchat:
                    "T Cells", "NK Cells", "B Cells", "Erythrocytes", "Plasma Cells"]
 
 # Stage 12: InSituCor spatially correlated gene modules.
-#   pooled: the original manuscript run (Fig. 7K, S8). The release uses the
+#   pooled: the original manuscript run (submitted Fig. 7K, S8). The release uses the
 #           deposited result (paths.yml inputs$insitucor_result); `pooled`
 #           mode re-runs it exactly as executed (optional; long).
 #   mouse:  frozen-module replication inside each mouse (not used in the manuscript).
@@ -292,7 +310,7 @@ insitucor:
       group:    {conditionon: ["SampleID"], label: "conditioned on group (as submitted)"}
       celltype: {conditionon: ["celltype.l2", "SampleID", "log_total_counts", "propNegative"],
                  label: "conditioned on cell type, group, counts, background"}
-    manuscript_version: "celltype"    # the run behind Fig. 7K and S8A of the manuscript (recommended 4 Dec after the
+    manuscript_version: "celltype"    # the run behind Fig. 7K and Supplementary Fig. 10 of the manuscript (recommended 4 Dec after the
                                       # comparison, docs/ANALYSIS_NOTES.md, note 7); "group" = the
                                       # conditioning of the submission
     neighbour_check_cells: 20000      # random cells used to measure cross-slide neighbours of the submitted definition
@@ -434,7 +452,7 @@ figures:
     condition_shapes: {"WTt-WTm": 16, "WTt-KOm": 15, "KOt-WTm": 17, "KOt-KOm": 18}
     fig7K_module: "Isg15_Oas1a.g_25"     # the interferon module of the submitted run; Fig. 7K shows its counterpart in
                                          # the run insitucor$allcells$manuscript_version
-    figS8_modules: ["Cd74_H2.Ab1_32", "Il10ra_Ccl4_12", "Slc2a1_Ndrg1_21"]   # S8B-D of the submitted figure
+    figS10_submitted_modules: ["Cd74_H2.Ab1_32", "Il10ra_Ccl4_12", "Slc2a1_Ndrg1_21"]   # panels B-D of the submitted figure (then Fig. S8)
     # Manuscript panels at final size (place at 100%). In the R1 figures, panel K of Fig. 7 takes about
     # 99 x 78 mm and Fig. S10 about 128 x 94 mm.
     fontsize: 5.5                        # labels, pt (panel title 1.3 times that)
@@ -442,7 +460,7 @@ figures:
     legend_title: "Correlation (r)"       # the values are correlations (author's wording, 4 Dec); the figure legend says of what
     fig7K_title: "Contribution of cell types to module genes"
     fig7K_size_mm: [99, 78]
-    figS8A: {min_genes: 5, title: "Contribution of cell types to module scores", size_mm: [128, 80]}
+    figS10: {min_genes: 5, title: "Contribution of cell types to module scores", size_mm: [128, 80]}
     niche_claims: {"Isg15_Oas1a.g_25": "T6 IFN-response\nmodule", "Cd74_H2.Ab1_32": "T7 antigen-presentation\nmodule"}
   fig5_one_axis:                       # Fig. 5E-G on the two-endpoint pseudotime (fig5.R R1_one_axis): geoms and colours of
                                        # the submitted panels, at final size for the row C-G of Fig. 5 (place at 100%).
@@ -495,7 +513,7 @@ figures:
       label_expressions:               # labels with superscripts (R plotmath)
         "Ogn+DcnhighCD34high CC": 'Ogn^"+"*Dcn^hi*CD34^hi~CC'
     term_labels: {tumor_spp1KO: "Tumor KO", host_spp1KO: "Host KO", "tumor_spp1KO:host_spp1KO": "Tumor x host"}
-  descriptive:                         # Fig. 2C-E, 3A-E, 4A, 4D, 4H (stage 07 tables + per-cell table)
+  descriptive:                         # Fig. 2C-E, 3A-E, 4A, 4F, 4O (stage 07 tables + per-cell table)
     flip_xy: true                      # spatial maps drawn as Seurat ImageDimPlot does (slide y horizontal)
     umap_point_size: 0.3
     spatial_point_size: 0.4
@@ -513,6 +531,7 @@ figures:
     fig4_cellchat_mm: {B: [55, 47], C: [52, 46.5], D: [52.5, 41], E: [74, 38.6]}
     fig4C_pathway_pt: 2.6              # size of the pathway names in 4C (all pathways, as CellChat draws them)
     fig4C_top_n: 20                    # Fig. 4C: the 20 strongest pathways (99.98% of the outgoing strength in T1); null = all
+    fig4O_mm: [48, 46]                 # Fig. 4O (MAPK signature score violins), width x height
     fig7_pathway: "CCL"                # CellChat pathway of Fig. 7E (niche colocalization$fig7G_niche)
     fig7B_celltypes: ["IFN response CC", "M1 like Macrophages", "M2 like Macrophages", "Monocytes", "Dendritic Cells", "T Cells"]
     # Supplementary Fig. S2A-B: cell type (celltype.l2) -> label of the row
@@ -529,7 +548,7 @@ figures:
       # cells of tumor-OPN-KO samples and in all non-tumor cells of host-OPN-KO
       # samples. An unmasked version and the counts of masked cells are also written.
       genotype_mask: true
-  stellate:                            # stage 16 (Supplementary Fig. S3)
+  stellate:                            # stage 16 (Supplementary Fig. 6)
     condition_colours: {"WTt-WTm": "#4E79A7", "WTt-KOm": "#59A14F", "KOt-WTm": "#E15759", "KOt-KOm": "#9C6BB0"}
     condition_shapes: {"WTt-WTm": 16, "WTt-KOm": 15, "KOt-WTm": 17, "KOt-KOm": 18}
     # the four states never share a hue
@@ -555,13 +574,13 @@ figures:
                 "Acta2", "Tagln", "Col1a1", "Col1a2", "Col3a1", "Fn1", "Timp1", "Fap",
                 "Col5a1", "Col6a3", "Mmp2", "Mmp14", "Vim", "Myh11", "Spp1"]
     paired_genes: ["Hgf", "Cxcl12", "Rgs5", "Acta2", "Col1a1", "Timp1"]
-    # figures/figS_stellate_compact.R: one four-panel figure for Reviewer 2,
+    # figures/figS6.R: one four-panel figure for Reviewer 2,
     # comment 2 (location, identity, Spp1 per cell, share of Spp1 transcripts)
     compact:
       condition: "WTt-WTm"             # the only group with WT tumor cells and a WT host
-      # the manuscript version (all cells; the default of figures/figS_stellate_compact.R)
-      figure_name: "FigS3"             # folder and file names: FigS3 (whole figure), FigS3A ... FigS3D (single panels)
-      figure_title: "Figure S3"        # printed above the whole figure ("" = none)
+      # the manuscript version (all cells; the default of figures/figS6.R)
+      figure_name: "FigS6"             # folder and file names: FigS6 (whole figure), FigS6A ... FigS6D (single panels)
+      figure_title: "Figure S6"        # printed above the whole figure ("" = none)
       panel_tags: "A"                  # panel letters A-D (the mouse-level version uses a-d)
       caf_label: "CAF"                 # the two CAF states are shown as one group
       dot_genes: ["Hgf", "Ngfr", "Rgs5", "Cxcl12", "Acta2", "Tagln", "Col1a1", "Col1a2", "Timp1"]

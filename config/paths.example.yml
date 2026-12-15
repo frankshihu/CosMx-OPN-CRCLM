@@ -23,6 +23,8 @@ inputs:
   analysis_object: "Integrated/06_rds_outputs/Full_dataset_for_figure_plotting.rds"
   # Tumor-nodule object used by the R1 co-localization and niche analyses
   tumor_object: "Integrated/06_rds_outputs/Tumor_integrated_filtered_09_16_25.rds"
+  # Cancer cells of the main tumor clusters (Fig. 4O, stage 07 mode `signature`)
+  cancer_object: "Integrated/06_rds_outputs/Tumor_filtered_09_16_25.rds"
   myeloid_object: "Integrated/06_rds_outputs/Myeloid_cleaned.rds"
   insitucor_result: "Integrated/06_rds_outputs/InSituCor_result.rds"
   color_scheme: "Integrated/06_rds_outputs/spatial_data_color_scheme.Rdata"

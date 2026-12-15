@@ -1,4 +1,4 @@
-# Plot builders for the descriptive panels (Fig. 2C-E, 3A-E, 4A, 4D, 4H).
+# Plot builders for the descriptive panels (Fig. 2C-E, 3A-E, 4A, 4F, 4O, 6, 7, S1, S2, S7A).
 # Ported from Rscripts/Full_dataset_ingegrated_figure_plotting_09_12_25.R
 # (DimPlot_scCustom / ImageDimPlot / stacked bars). The submitted panels were
 # finished in Illustrator, so these reproduce the content, not the exact styling.
@@ -112,7 +112,7 @@ stacked_bar <- function(tab, x, fill, colours, x_levels, y_title, x_title = NULL
     theme_pub() + ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
 }
 
-#' Genotype mask for Fig. 4D (authors' rule): in tumor-OPN-KO samples the
+#' Genotype mask for the Spp1 UMAP of an earlier Fig. 4 (figures/fig4.R SPP1_UMAP; authors' rule): in tumor-OPN-KO samples the
 #' gene is set to 0 in tumor cells; in host-OPN-KO samples it is set to 0 in
 #' all non-tumor cells. Returns the masked values and a per-sample accounting.
 genotype_mask <- function(d, value, tumor_col, tumor_labels) {
@@ -241,6 +241,36 @@ stacked_violins <- function(cells, group, genes, colours, group_levels, title = 
                    panel.spacing = grid::unit(0, "mm"), plot.title = ggplot2::element_text(hjust = 0.5, face = "plain"))
 }
 
+#' Violins of a per-cell score by group, with a box plot inside and brackets
+#' from the reference group to each other group labelled with the test result
+#' (Fig. 4O; as scCustomize::VlnPlot_scCustom with plot_boxplot = TRUE and
+#' ggpubr::stat_compare_means). Cells beyond the whiskers are not drawn as
+#' points (hundreds of thousands of cells).
+#' @param cells  per-cell table with the group column and `score`
+#' @param tests  table of signature_tests(): group column, reference, label
+score_violins <- function(cells, group, group_levels, colours, tests, y_title, base_size = 6) {
+  d <- data.table::copy(cells[, c(group, "score"), with = FALSE]); data.table::setnames(d, group, "grp")
+  d[, grp := factor(as.character(grp), levels = group_levels)]
+  d <- d[!is.na(grp)]
+  t <- data.table::copy(tests); data.table::setnames(t, group, "grp")
+  t <- t[nzchar(label)][order(match(grp, group_levels))]
+  top <- max(d$score); span <- diff(range(d$score))
+  t[, `:=`(x1 = match(reference, group_levels), x2 = match(grp, group_levels),
+           y = top + span * (0.06 + 0.09 * (seq_len(.N) - 1)))]
+  ggplot2::ggplot(d, ggplot2::aes(grp, score)) +
+    ggplot2::geom_violin(ggplot2::aes(fill = grp), scale = "width", linewidth = 0.2, colour = "black", trim = TRUE) +
+    ggplot2::geom_boxplot(width = 0.12, fill = "grey80", colour = "black", linewidth = 0.2, outlier.shape = NA) +
+    ggplot2::geom_segment(data = t, ggplot2::aes(x = x1, xend = x2, y = y, yend = y), inherit.aes = FALSE, linewidth = 0.25) +
+    ggplot2::geom_segment(data = t, ggplot2::aes(x = x1, xend = x1, y = y, yend = y - span * 0.02), inherit.aes = FALSE, linewidth = 0.25) +
+    ggplot2::geom_segment(data = t, ggplot2::aes(x = x2, xend = x2, y = y, yend = y - span * 0.02), inherit.aes = FALSE, linewidth = 0.25) +
+    ggplot2::geom_text(data = t, ggplot2::aes(x = (x1 + x2) / 2, y = y, label = label), inherit.aes = FALSE,
+                       vjust = -0.1, size = base_size / ggplot2::.pt) +
+    ggplot2::scale_fill_manual(values = colours, guide = "none") + ggplot2::scale_x_discrete(drop = FALSE) +
+    ggplot2::labs(x = NULL, y = y_title) + theme_pub(base_size) +
+    ggplot2::theme(axis.text = ggplot2::element_text(colour = "black"),
+                   axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
+}
+
 # --- Composition bars with a few categories of interest ---------------------
 
 #' Stacked bar that keeps the categories of interest and sums the rest as
@@ -269,7 +299,7 @@ focus_bar <- function(tab, x, fill, keep, colours, x_levels, y_title, other = "O
   p
 }
 
-#' Pie of the shares of a few categories (Fig. 4G): `tab` with `category` and
+#' Pie of the shares of a few categories (Spp1 source; figures/fig4.R SPP1_SOURCE): `tab` with `category` and
 #' `share` (adds to 1); the percentage is written in each slice.
 share_pie <- function(tab, colours, title = NULL, base_size = 6) {
   t <- data.table::copy(tab)[order(-share)]
